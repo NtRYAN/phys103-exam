@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="منصة الاختبارات الاحترافية لمقرر فيز 103 — جميع الاختبارات السابقة، سبر، ومحرك توليد أسئلة جديدة بأسلوب المنسّق أبو الريش مع آلة حاسبة كاسيو fx-991EX." />
+  <title>منصة الاختبارات | فيز 103 — PHYS 103</title>
+  <link rel="icon" type="image/png" href="assets/einstein-hero.png" />
+  <link rel="apple-touch-icon" href="assets/einstein-hero.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Layered Ambient Frosted-Glass Physics Mesh & Architectural Depth -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="ambient-eq eq-1" dir="ltr">∑F = ma</div>
+    <div class="ambient-eq eq-2" dir="ltr">ΔK + ΔU = W_nc</div>
+    <div class="ambient-eq eq-3" dir="ltr">τ = Iα</div>
+  </div>
+
+  <!-- Clean Airy Frosted Glass Header (Reference Editorial Style) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0" title="العودة إلى منصة الاختبارات">
+        <div class="brand-avatar-wrap">
+          <img src="assets/einstein-hero.png" alt="Albert Einstein" class="brand-avatar" />
+          <span class="brand-status-dot" aria-hidden="true"></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>منصة الاختبارات</h1>
+            <span class="course-pill" dir="ltr">PHYS 103</span>
+          </div>
+          <span class="brand-sub">كلية الهندسة · جامعة الملك سعود</span>
+        </div>
+      </div>
+
+      <!-- Single Clean Editorial Navigation Bar -->
+      <nav class="header-nav" id="headerNav" aria-label="التنقل الرئيسي">
+        <button class="hnav-btn" data-hnav="home" id="hnavHomeBtn" type="button" title="الصفحة الرئيسية">
+          <span id="hnavHomeIcon">🏠</span>
+          <span id="hnavHomeLabel">الرئيسية</span>
+        </button>
+        <button class="hnav-btn" data-hnav="exams" type="button">
+          <span>الاختبارات</span>
+        </button>
+        <button class="hnav-btn" data-hnav="sabr" type="button">
+          <span>سبر</span>
+        </button>
+        <button class="hnav-btn hnav-glow" data-hnav="studio" type="button">
+          <span>✨ اصنع محاكيك</span>
+        </button>
+        <button class="hnav-btn" data-hnav="history" type="button">
+          <span>سجلي</span>
+        </button>
+      </nav>
+
+      <!-- Signature Royal-Blue Circular Quick-Tool Action Buttons -->
+      <div class="header-actions">
+        <button class="circle-action-btn" id="openFormulasBtn" type="button" title="ورقة القوانين (شرائح أبو الريش CH1–CH10)" aria-label="ورقة القوانين">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+            <path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>
+          </svg>
+        </button>
+        <button class="circle-action-btn circle-action-casio" id="openCalcBtn" type="button" title="آلة حاسبة كاسيو fx-991EX CLASSWIZ" aria-label="آلة حاسبة كاسيو 991">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2.5"/>
+            <line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="16" y1="14" x2="16" y2="18"/>
+            <path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/>
+            <path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+          </svg>
+        </button>
+        <button class="circle-action-btn circle-action-soft" id="themeToggleBtn" type="button" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل المظهر">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Platform Content -->
+  <main id="appRoot" class="app-main"></main>
+
+  <!-- Floating Quick-Launch Casio fx-991EX Action Button (Signature Reference Touch) -->
+  <button class="floating-casio-fab" id="floatingCalcFab" type="button" title="فتح آلة حاسبة كاسيو fx-991EX">
+    <span class="fab-ring" aria-hidden="true"></span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="2" width="16" height="20" rx="2.5"/>
+      <rect x="7.5" y="5.5" width="9" height="3.5" rx="0.8"/>
+      <path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/>
+      <path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>
+    </svg>
+    <span class="fab-tag" dir="ltr">fx-991EX</span>
+  </button>
+
+  <!-- Professional Frosted Glass Footer -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/einstein-hero.png" alt="Albert Einstein" class="footer-avatar" />
+        <div>
+          <div class="footer-title">منصة الاختبارات — فيز 103 (PHYS 103)</div>
+          <div class="footer-sub">الاختبارات السابقة (1435–1447 هـ) · بنك سبر بالشروحات · محرك توليد أسئلة جديدة بأسلوب أبو الريش</div>
+        </div>
+      </div>
+      <div class="footer-rights">
+        <span class="rights-badge">جميع الحقوق محفوظة &copy; <strong dir="ltr">Rayan</strong></span>
+        <span class="footer-quote" dir="ltr">“Imagination is more important than knowledge.” — A. Einstein</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Formula Sheet Modal -->
+  <div class="modal-backdrop hidden" id="formulaModal" role="dialog" aria-modal="true" aria-labelledby="formulaModalTitle">
+    <div class="modal-sheet modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="formulaModalTitle">📐 ورقة القوانين والثوابت — فيز 103</h2>
+          <p class="modal-sub">مرتبة وفق شرائح المنسّق أبو الريش (103-CH1 حتى 103-CH10)</p>
+        </div>
+        <button class="btn btn-icon-only" id="closeFormulaModal" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <input type="search" id="formulaSearchInput" class="input-search" placeholder="ابحث عن قانون أو فصل (مثال: مقذوفات، عزم، friction، momentum)..." />
+        <div class="formula-const-pill" dir="ltr">g = 9.8 m/s² · 1 mi = 1609 m · 1 km/h = 1/3.6 m/s</div>
+      </div>
+      <div class="modal-body" id="formulaModalBody"></div>
+    </div>
+  </div>
+
+  <!-- AUTHENTIC CASIO fx-991EX CLASSWIZ SCIENTIFIC CALCULATOR MODAL -->
+  <div class="modal-backdrop hidden" id="calcModal" role="dialog" aria-modal="true" aria-label="Casio fx-991EX CLASSWIZ">
+    <div class="c991-shell" id="c991Body" dir="ltr">
+      <!-- Metallic Top Plate + Solar Cell + Branding -->
+      <div class="c991-top-bezel">
+        <div class="c991-brand-col">
+          <div class="c991-casio-logo">CASIO</div>
+          <div class="c991-model-row">
+            <span class="c991-model">fx-991EX</span>
+            <span class="c991-classwiz">CLASSWIZ</span>
+          </div>
+          <div class="c991-vpam">NATURAL-V.P.A.M.</div>
+        </div>
+        <div class="c991-solar-col">
+          <div class="c991-solar-panel" title="TWO WAY POWER · Solar Cell">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="c991-solar-sub">TWO WAY POWER</div>
+        </div>
+        <button class="c991-close-btn" id="closeCalcModal" type="button" title="إغلاق الآلة الحاسبة" aria-label="إغلاق">✕</button>
+      </div>
+
+      <!-- High-Resolution Sage-Silver Natural-VPAM LCD Screen -->
+      <div class="c991-lcd-frame">
+        <div class="c991-lcd">
+          <div class="c991-lcd-status">
+            <span class="c991-ind" id="c991IndS">S</span>
+            <span class="c991-ind c991-ind-a" id="c991IndA">A</span>
+            <span class="c991-ind" id="c991IndM">M</span>
+            <span class="c991-ind on" id="c991IndAngle">D</span>
+            <span class="c991-ind on" id="c991IndExact">Dec</span>
+            <button class="c991-copy-pill" id="c991CopyBtn" data-c991-act="copy" type="button" title="نسخ الناتج">نسخ</button>
+          </div>
+          <div class="c991-lcd-prev" id="c991PrevExpr">&nbsp;</div>
+          <input type="text" id="c991ExprInput" class="c991-lcd-input" placeholder="0" autocomplete="off" spellcheck="false" />
+          <div class="c991-lcd-result" id="c991Result">0</div>
+        </div>
+      </div>
+
+      <!-- Expandable PHYS 103 Quick Constants Drawer (toggled via CONST) -->
+      <div class="c991-const-drawer" id="c991ConstBar">
+        <button type="button" class="c991-chip" data-c991-const="9.8">g = 9.8</button>
+        <button type="button" class="c991-chip" data-c991-const="π">π</button>
+        <button type="button" class="c991-chip" data-c991-const="6.674e-11">G</button>
+        <button type="button" class="c991-chip" data-c991-const="1609">1 mi</button>
+        <button type="button" class="c991-chip" data-c991-const="/3.6">÷3.6</button>
+        <button type="button" class="c991-chip" data-c991-const="*3.6">×3.6</button>
+      </div>
+
+      <!-- Control Deck: SHIFT / ALPHA + Metallic 4-Way Replay D-Pad + DEG/RAD / ON -->
+      <div class="c991-control-deck">
+        <div class="c991-deck-side">
+          <div class="c991-key-wrap">
+            <span class="c991-lbl c991-lbl-gold">SHIFT</span>
+            <button class="c991-pill c991-pill-shift" data-c991-act="shift" type="button">SHIFT</button>
+          </div>
+          <div class="c991-key-wrap">
+            <span class="c991-lbl c991-lbl-pink">ALPHA</span>
+            <button class="c991-pill c991-pill-alpha" data-c991-act="alpha" type="button">ALPHA</button>
+          </div>
+          <div class="c991-key-wrap">
+            <span class="c991-lbl c991-lbl-gold">PHYS</span>
+            <button class="c991-fn" data-c991-act="const" type="button">CONST</button>
+          </div>
+          <div class="c991-key-wrap">
+            <span class="c991-lbl c991-lbl-gold">Pol(</span>
+            <button class="c991-fn" data-c991-ins="abs(" data-c991-shift="Pol(" type="button">Abs</button>
+          </div>
+        </div>
+
+        <!-- Iconic Casio Metallic Silver Replay Ring -->
+        <div class="c991-replay-ring" aria-label="Replay D-Pad">
+          <button class="c991-dpad c991-up" data-c991-act="up" type="button" title="السابق في السجل">▲</button>
+          <button class="c991-dpad c991-left" data-c991-act="left" type="button" title="تحريك المؤشر يساراً">◄</button>
+          <span class="c991-dpad-center">REPLAY</span>
+          <button class="c991-dpad c991-right" data-c991-act="right" type="button" title="تحريك المؤشر يميناً">►</button>
+          <button class="c991-dpad c991-down" data-c991-act="down" type="button" title="التالي في السجل">▼</button>
+        </div>
+
+        <div class="c991-deck-side">
+          <div class="c991-key-wrap">
+            <span class="c991-lbl c991-lbl-gold">SETUP</span>
+            <button class="c991-pill" data-c991-act="angle" type="button">D/R</button>
+          </div>
+          <div class="c991-key-wrap">
+            <span class="c991-lbl c991-lbl-gold">RESET</span>
+            <button class="c991-pill c991-pill-on" data-c991-act="ac" type="button">ON</button>
+          </div>
+          <div class="c991-key-wrap">
+            <span class="c991-lbl c991-lbl-gold">x!</span>
+            <button class="c991-fn" data-c991-ins="⁻¹" data-c991-shift="!" type="button">x⁻¹</button>
+          </div>
+          <div class="c991-key-wrap">
+            <span class="c991-lbl c991-lbl-gold">Rec(</span>
+            <button class="c991-fn" data-c991-ins="," data-c991-shift="Rec(" type="button"> , </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scientific Function Matrix (6 Columns, Authentic fx-991EX Layout) -->
+      <div class="c991-sci-grid">
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">∛■</span>
+          <button class="c991-fn" data-c991-ins="√(" data-c991-shift="∛(" type="button">√■</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">x³</span>
+          <button class="c991-fn" data-c991-ins="²" data-c991-shift="³" type="button">x²</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">x^(1/n)</span>
+          <button class="c991-fn" data-c991-ins="^(" data-c991-shift="^(1/" type="button">x■</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">10ˣ</span>
+          <button class="c991-fn" data-c991-ins="log(" data-c991-shift="10^(" type="button">log</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">eˣ</span>
+          <button class="c991-fn" data-c991-ins="ln(" data-c991-shift="e^(" type="button">ln</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">e</span>
+          <button class="c991-fn" data-c991-ins="g" data-c991-shift="e" type="button">g</button>
+        </div>
+
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">±</span>
+          <button class="c991-fn" data-c991-ins="−" data-c991-shift="-" type="button">(−)</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">nCr</span>
+          <button class="c991-fn" data-c991-act="eng" type="button">ENG</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">sin⁻¹</span>
+          <button class="c991-fn" data-c991-ins="sin(" data-c991-shift="sin⁻¹(" type="button">sin</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">cos⁻¹</span>
+          <button class="c991-fn" data-c991-ins="cos(" data-c991-shift="cos⁻¹(" type="button">cos</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">tan⁻¹</span>
+          <button class="c991-fn" data-c991-ins="tan(" data-c991-shift="tan⁻¹(" type="button">tan</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">M−</span>
+          <button class="c991-fn" data-c991-act="mplus" type="button">M+</button>
+        </div>
+
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">MC</span>
+          <button class="c991-fn" data-c991-act="mr" type="button">MR</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">%</span>
+          <button class="c991-fn" data-c991-ins="(" data-c991-shift="/100" type="button">(</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">nPr</span>
+          <button class="c991-fn" data-c991-ins=")" data-c991-shift="nPr(" type="button">)</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">a b/c</span>
+          <button class="c991-fn c991-fn-sd" data-c991-act="sd" type="button">S⇔D</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">π</span>
+          <button class="c991-fn" data-c991-ins="π" data-c991-shift="π" type="button">π</button>
+        </div>
+        <div class="c991-key-wrap">
+          <span class="c991-lbl c991-lbl-gold">÷3.6</span>
+          <button class="c991-fn" data-c991-ins="÷3.6" data-c991-shift="×3.6" type="button">km/h</button>
+        </div>
+      </div>
+
+      <!-- Classic Off-White Tactile Numeric Pad + Cobalt Blue DEL & AC -->
+      <div class="c991-num-grid">
+        <button class="c991-num" data-c991-ins="7" type="button">7</button>
+        <button class="c991-num" data-c991-ins="8" type="button">8</button>
+        <button class="c991-num" data-c991-ins="9" type="button">9</button>
+        <button class="c991-del" data-c991-act="del" type="button">DEL</button>
+        <button class="c991-ac" data-c991-act="ac" type="button">AC</button>
+
+        <button class="c991-num" data-c991-ins="4" type="button">4</button>
+        <button class="c991-num" data-c991-ins="5" type="button">5</button>
+        <button class="c991-num" data-c991-ins="6" type="button">6</button>
+        <button class="c991-op" data-c991-ins="×" type="button">×</button>
+        <button class="c991-op" data-c991-ins="÷" type="button">÷</button>
+
+        <button class="c991-num" data-c991-ins="1" type="button">1</button>
+        <button class="c991-num" data-c991-ins="2" type="button">2</button>
+        <button class="c991-num" data-c991-ins="3" type="button">3</button>
+        <button class="c991-op" data-c991-ins="+" type="button">+</button>
+        <button class="c991-op" data-c991-ins="−" type="button">−</button>
+
+        <button class="c991-num" data-c991-ins="0" type="button">0</button>
+        <button class="c991-num" data-c991-ins="." type="button">.</button>
+        <button class="c991-num c991-exp" data-c991-ins="×10^" data-c991-shift="π" type="button">×10ˣ</button>
+        <button class="c991-num c991-ans" data-c991-ins="Ans" type="button">Ans</button>
+        <button class="c991-eq" data-c991-act="eval" type="button">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sabr Review Slides Modal -->
+  <div class="modal-backdrop hidden" id="reviewSlidesModal" role="dialog" aria-modal="true" aria-labelledby="reviewSlidesTitle">
+    <div class="modal-sheet modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="reviewSlidesTitle">📖 شرائح المراجعة — سبر</h2>
+          <p class="modal-sub" id="reviewSlidesSub"></p>
+        </div>
+        <button class="btn btn-icon-only" id="closeReviewSlidesModal" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body" id="reviewSlidesBody"></div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-header">
+        <h2 id="confirmTitle">تأكيد</h2>
+        <button class="btn btn-icon-only" id="closeConfirmModal" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body" id="confirmBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="confirmCancelBtn" type="button">إلغاء</button>
+        <button class="btn btn-primary" id="confirmOkBtn" type="button">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
