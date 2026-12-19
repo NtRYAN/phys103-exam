@@ -208,7 +208,7 @@ for (const q of ALL_SABR_SIM_QUESTIONS) {
 }
 
 const STORAGE_KEYS = {
-  theme: 'phys103_theme',
+  theme: 'phys103_theme_v2',
   history: 'phys103_history_v1',
   wrongIds: 'phys103_wrong_ids_v1'
 };
