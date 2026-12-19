@@ -1,0 +1,896 @@
+/* ==========================================================================
+   PHYS 103 — Kin-OS Living Redesign
+   Module: css/kin-island.css (Builder #11 — Floating Dynamic-Island Top Bar)
+   Harmonized with css/kin-tokens.css & js/kin/islandHeader.js
+   ========================================================================== */
+
+/* ---- 1. Fixed Floating Header Shell (Z-Index <= 60 per CONTRACT.md) ---- */
+.app-header.kin-island-header {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  inset-inline: 0;
+  z-index: var(--kin-z-island, 60);
+  padding: 0 12px;
+  background: transparent;
+  border: none;
+  border-bottom: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+
+/* ---- 2. Centered Floating Dark Obsidian Pill ---- */
+.app-header.kin-island-header .kin-island-bar,
+.app-header.kin-island-header > .header-inner {
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+  max-width: min(1160px, 95vw);
+  margin: 0 auto;
+  padding: 0.38rem 0.58rem;
+  min-height: 50px;
+  border-radius: 16px;
+  background: rgba(14, 15, 22, 0.84);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 44px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 0.62rem;
+  color: #f1f2f7;
+  transition:
+    background 0.32s var(--kin-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color 0.32s ease,
+    box-shadow 0.32s var(--kin-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 0.28s var(--kin-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* Prevent double padding/boxing when .header-inner is nested inside .kin-island-bar */
+.app-header.kin-island-header .kin-island-bar > .header-inner {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  gap: inherit;
+  flex-wrap: inherit;
+}
+
+/* Subtle deepened elevation once scrolled past hero top */
+.app-header.kin-island-header.is-scrolled .kin-island-bar,
+.app-header.kin-island-header .kin-island-bar.is-scrolled {
+  background: rgba(12, 13, 20, 0.9);
+  border-color: rgba(255, 255, 255, 0.17);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* ---- 3. Light-Backdrop Elevation (Over Act II Gallery-White & Light Theme) ---- */
+body.kin-over-light .app-header.kin-island-header .kin-island-bar,
+body.kin-over-light .app-header.kin-island-header > .header-inner,
+body.kin-over-light .kin-island-bar,
+.app-header.kin-island-header.is-light-backdrop .kin-island-bar,
+.app-header.kin-island-header.is-over-light .kin-island-bar,
+.kin-island-bar.is-light-backdrop,
+.kin-island-bar.is-over-light,
+[data-theme="light"] .app-header.kin-island-header .kin-island-bar,
+[data-theme="light"] .app-header.kin-island-header > .header-inner {
+  background: rgba(11, 12, 20, 0.92);
+  border-color: rgba(12, 13, 22, 0.24);
+  box-shadow:
+    0 18px 46px rgba(9, 10, 18, 0.26),
+    0 4px 14px rgba(9, 10, 18, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+body.kin-over-light .kin-island-bar #islandClock,
+.kin-island-bar.is-light-backdrop #islandClock,
+[data-theme="light"] .app-header.kin-island-header #islandClock {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f6f7fc;
+}
+
+/* ---- 4. Compact Brand Avatar + Live Telemetry Cluster ---- */
+.app-header.kin-island-header .kin-island-start,
+.app-header.kin-island-header .kin-island-left,
+.app-header.kin-island-header .kin-island-meta,
+.app-header.kin-island-header .kin-island-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.46rem;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.app-header.kin-island-header .brand,
+.app-header.kin-island-header .kin-island-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.46rem;
+  padding: 0.14rem 0.22rem;
+  margin: 0;
+  border-radius: 11px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  transition: background 0.18s ease, transform 0.18s var(--kin-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.app-header.kin-island-header .brand:hover,
+.app-header.kin-island-header .kin-island-brand:hover {
+  background: rgba(255, 255, 255, 0.075);
+}
+
+.app-header.kin-island-header .brand:focus-visible,
+.app-header.kin-island-header .kin-island-brand:focus-visible {
+  outline: 2px solid var(--kin-lime, #d9ff3f);
+  outline-offset: 2px;
+}
+
+/* Compact 30px Rounded-Square Einstein Avatar */
+.app-header.kin-island-header .brand-avatar-wrap {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.app-header.kin-island-header .brand-avatar,
+.app-header.kin-island-header .kin-island-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.38),
+    0 0 0 1px rgba(167, 139, 250, 0.16);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.app-header.kin-island-header .brand:hover .brand-avatar,
+.app-header.kin-island-header .kin-island-brand:hover .kin-island-avatar,
+.app-header.kin-island-header .brand:hover .kin-island-avatar {
+  border-color: rgba(217, 255, 63, 0.65);
+  box-shadow:
+    0 0 14px rgba(217, 255, 63, 0.26),
+    0 0 0 1px rgba(167, 139, 250, 0.32);
+  transform: scale(1.03);
+}
+
+/* Replace legacy green dot on avatar with dedicated #islandLiveDot */
+.app-header.kin-island-header .brand-status-dot {
+  display: none;
+}
+
+/* Compact brand title row when present inside island */
+.app-header.kin-island-header .brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-header.kin-island-header .brand-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.app-header.kin-island-header .brand-text h1 {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #f4f5fb;
+  white-space: nowrap;
+}
+
+.app-header.kin-island-header .course-pill {
+  font-family: var(--kin-font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  background: rgba(167, 139, 250, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #e9e5ff;
+  line-height: 1.2;
+}
+
+.app-header.kin-island-header .brand-sub {
+  display: none;
+}
+
+/* Monospace Live Clock Pill (#islandClock) */
+#islandClock,
+.kin-island-clock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--kin-font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: #eef0f8;
+  background: rgba(255, 255, 255, 0.085);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  padding: 0.32rem 0.56rem;
+  border-radius: 8px;
+  min-width: 72px;
+  text-align: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* Live Status Telemetry Pill (#islandLiveDot + #islandStatusText) */
+.kin-island-status,
+.island-status,
+.kin-status-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 195px;
+  padding-inline: 0.2rem;
+}
+
+#islandLiveDot,
+.kin-live-dot,
+.kin-island-live-dot {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--kin-lime, #d9ff3f);
+  box-shadow:
+    0 0 8px rgba(217, 255, 63, 0.8),
+    0 0 16px rgba(167, 139, 250, 0.35);
+  animation: kinIslandDotPulse 2.8s ease-in-out infinite;
+}
+
+/* Active Exam telemetry beacon (amber <-> acid-lime) */
+.app-header.kin-island-header.is-exam #islandLiveDot,
+.kin-island-bar.is-exam #islandLiveDot,
+#islandLiveDot.is-exam,
+#islandLiveDot[data-state="exam"],
+#islandLiveDot[data-mode="exam"] {
+  background: #fbbf24;
+  animation: kinIslandDotExam 2s ease-in-out infinite;
+}
+
+.app-header.kin-island-header.is-exam #islandLiveDot::after,
+#islandLiveDot.is-exam::after,
+#islandLiveDot[data-state="exam"]::after,
+#islandLiveDot[data-mode="exam"]::after {
+  border-color: #fbbf24;
+}
+
+/* Results Review telemetry beacon (emerald <-> lavender) */
+.app-header.kin-island-header.is-results #islandLiveDot,
+#islandLiveDot.is-results,
+#islandLiveDot[data-state="results"],
+#islandLiveDot[data-mode="results"] {
+  background: #34d399;
+  animation: kinIslandDotResults 2.8s ease-in-out infinite;
+}
+
+.app-header.kin-island-header.is-results #islandLiveDot::after,
+#islandLiveDot.is-results::after,
+#islandLiveDot[data-state="results"]::after,
+#islandLiveDot[data-mode="results"]::after {
+  border-color: #34d399;
+}
+
+@keyframes kinIslandDotPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    background: var(--kin-lime, #d9ff3f);
+    box-shadow:
+      0 0 8px rgba(217, 255, 63, 0.85),
+      0 0 16px rgba(217, 255, 63, 0.32);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.22);
+    background: var(--kin-lavender, #a78bfa);
+    box-shadow:
+      0 0 10px rgba(167, 139, 250, 0.9),
+      0 0 20px rgba(167, 139, 250, 0.42);
+  }
+}
+
+@keyframes kinIslandDotExam {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    background: #fbbf24;
+    box-shadow:
+      0 0 9px rgba(251, 191, 36, 0.9),
+      0 0 18px rgba(251, 191, 36, 0.36);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.25);
+    background: var(--kin-lime, #d9ff3f);
+    box-shadow:
+      0 0 10px rgba(217, 255, 63, 0.85),
+      0 0 18px rgba(217, 255, 63, 0.34);
+  }
+}
+
+@keyframes kinIslandDotResults {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    background: #34d399;
+    box-shadow:
+      0 0 8px rgba(52, 211, 153, 0.85),
+      0 0 16px rgba(52, 211, 153, 0.34);
+  }
+  50% {
+    opacity: 0.86;
+    transform: scale(1.2);
+    background: var(--kin-lavender, #a78bfa);
+    box-shadow:
+      0 0 10px rgba(167, 139, 250, 0.85),
+      0 0 18px rgba(167, 139, 250, 0.38);
+  }
+}
+
+#islandStatusText,
+.kin-status-text,
+.kin-island-status-text {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: rgba(235, 238, 248, 0.78);
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+#islandStatusText.is-swapping,
+#islandStatusText.is-fading,
+.kin-island-status-text.is-swapping {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+
+/* Subtle Vertical Separator inside Island */
+.kin-island-sep,
+.kin-island-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.13);
+  flex-shrink: 0;
+}
+
+/* ---- 5. Minimalist Navigation Bar & Pills ---- */
+.app-header.kin-island-header .header-nav,
+[data-theme="dark"] .app-header.kin-island-header .header-nav,
+[data-theme="light"] .app-header.kin-island-header .header-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  min-width: 0;
+}
+
+.app-header.kin-island-header .hnav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  padding: 0.4rem 0.74rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(235, 238, 248, 0.74);
+  font-family: inherit;
+  font-size: 0.81rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background 0.18s var(--kin-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.2s ease,
+    transform 0.16s var(--kin-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.app-header.kin-island-header .hnav-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.app-header.kin-island-header .hnav-btn:active {
+  scale: 0.97;
+}
+
+.app-header.kin-island-header .hnav-btn:focus-visible {
+  outline: 2px solid var(--kin-lime, #d9ff3f);
+  outline-offset: 2px;
+}
+
+/* Crisp Active Pill Indicator */
+.app-header.kin-island-header .hnav-btn.active {
+  color: #ffffff;
+  background: rgba(167, 139, 250, 0.18);
+  border-color: rgba(167, 139, 250, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 16px rgba(167, 139, 250, 0.22);
+}
+
+.app-header.kin-island-header .hnav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--kin-lavender, #a78bfa);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.85);
+  pointer-events: none;
+}
+
+/* Warm Amber Back-Button State Inside Active Exams / Results */
+.app-header.kin-island-header .hnav-btn.is-back {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.4);
+  box-shadow:
+    0 0 14px rgba(251, 191, 36, 0.15),
+    inset 0 1px 0 rgba(254, 243, 199, 0.16);
+}
+
+.app-header.kin-island-header .hnav-btn.is-back:hover {
+  background: rgba(251, 191, 36, 0.25);
+  color: #fffbeb;
+  border-color: rgba(251, 191, 36, 0.65);
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 18px rgba(251, 191, 36, 0.26),
+    inset 0 1px 0 rgba(254, 243, 199, 0.24);
+}
+
+.app-header.kin-island-header .hnav-btn.is-back::after {
+  display: none;
+}
+
+/* ---- 6. SIGNATURE ELECTRIC ACID-LIME CTA BUTTON ---- */
+.app-header.kin-island-header .hnav-btn.hnav-glow {
+  background: var(--kin-lime, #d9ff3f);
+  color: var(--kin-lime-ink, #090a0f);
+  font-weight: 900;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  padding: 0.42rem 0.9rem;
+  box-shadow:
+    0 0 22px rgba(217, 255, 63, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.app-header.kin-island-header .hnav-btn.hnav-glow:hover {
+  background: var(--kin-lime-hover, #e5ff6b);
+  color: #07070b;
+  border-color: rgba(255, 255, 255, 0.62);
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 30px rgba(217, 255, 63, 0.55),
+    0 6px 18px rgba(217, 255, 63, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.app-header.kin-island-header .hnav-btn.hnav-glow.active {
+  background: var(--kin-lime, #d9ff3f);
+  color: var(--kin-lime-ink, #090a0f);
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 0 0 2px rgba(217, 255, 63, 0.38),
+    0 0 28px rgba(217, 255, 63, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.68);
+}
+
+.app-header.kin-island-header .hnav-btn.hnav-glow.active::after {
+  display: none;
+}
+
+.app-header.kin-island-header .hnav-btn.hnav-glow:active {
+  transform: translateY(0);
+  scale: 0.97;
+}
+
+/* ---- 7. Compact Obsidian Glass Quick-Action Icon Buttons ---- */
+.app-header.kin-island-header .header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex-shrink: 0;
+}
+
+.app-header.kin-island-header .circle-action-btn,
+.app-header.kin-island-header .circle-action-btn.circle-action-casio,
+.app-header.kin-island-header .circle-action-btn.circle-action-soft {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: rgba(241, 242, 247, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  filter: none;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s var(--kin-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow 0.2s ease;
+}
+
+.app-header.kin-island-header .circle-action-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.app-header.kin-island-header .circle-action-btn:hover {
+  background: rgba(167, 139, 250, 0.17);
+  border-color: rgba(167, 139, 250, 0.48);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 16px rgba(167, 139, 250, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  filter: none;
+}
+
+/* Casio 991 button — subtle electric lime edge signature */
+.app-header.kin-island-header .circle-action-btn.circle-action-casio {
+  border-color: rgba(217, 255, 63, 0.24);
+  color: #eef3d6;
+}
+
+.app-header.kin-island-header .circle-action-btn.circle-action-casio:hover {
+  background: rgba(217, 255, 63, 0.14);
+  border-color: rgba(217, 255, 63, 0.62);
+  color: var(--kin-lime, #d9ff3f);
+  box-shadow:
+    0 0 18px rgba(217, 255, 63, 0.22),
+    inset 0 1px 0 rgba(217, 255, 63, 0.28);
+}
+
+/* Theme toggle button */
+.app-header.kin-island-header .circle-action-btn.circle-action-soft {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.app-header.kin-island-header .circle-action-btn.circle-action-soft:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.app-header.kin-island-header .circle-action-btn:active {
+  transform: scale(0.95);
+}
+
+.app-header.kin-island-header .circle-action-btn:focus-visible {
+  outline: 2px solid var(--kin-lime, #d9ff3f);
+  outline-offset: 2px;
+}
+
+/* ---- 8. Responsive Compact Island Breakpoints ---- */
+
+/* Narrow desktop / landscape tablet: keep sleek single-row island */
+@media (max-width: 1120px) {
+  .app-header.kin-island-header .kin-island-bar,
+  .app-header.kin-island-header > .header-inner {
+    gap: 0.44rem;
+    padding: 0.36rem 0.5rem;
+  }
+
+  .app-header.kin-island-header .course-pill {
+    display: none;
+  }
+
+  .app-header.kin-island-header .kin-island-status,
+  .app-header.kin-island-header .island-status,
+  .app-header.kin-island-header .kin-status-wrap {
+    max-width: 126px;
+  }
+
+  .app-header.kin-island-header .hnav-btn {
+    padding: 0.38rem 0.58rem;
+    font-size: 0.79rem;
+  }
+
+  .app-header.kin-island-header .hnav-btn.hnav-glow {
+    padding: 0.4rem 0.74rem;
+  }
+}
+
+/* Mid-tablet 901px–1040px: keep crisp single-row pill & counter legacy styles.css wrap */
+@media (max-width: 1040px) and (min-width: 901px) {
+  .app-header.kin-island-header .kin-island-bar,
+  .app-header.kin-island-header > .header-inner {
+    flex-wrap: nowrap;
+  }
+
+  .app-header.kin-island-header .header-nav {
+    order: 0;
+    width: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .app-header.kin-island-header #islandStatusText,
+  .app-header.kin-island-header .kin-status-text,
+  .app-header.kin-island-header .kin-island-status-text,
+  .app-header.kin-island-header .brand-text {
+    display: none;
+  }
+}
+
+/* Tablet & Compact Mode (<= 900px): two-tier floating island with touch-scroll nav */
+@media (max-width: 900px) {
+  .app-header.kin-island-header {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    padding: 0 10px;
+  }
+
+  .app-header.kin-island-header .kin-island-bar,
+  .app-header.kin-island-header > .header-inner {
+    max-width: min(1160px, 96vw);
+    border-radius: 15px;
+    flex-wrap: wrap;
+    row-gap: 0.38rem;
+    column-gap: 0.46rem;
+    padding: 0.42rem 0.54rem 0.34rem;
+    min-height: 0;
+  }
+
+  .app-header.kin-island-header .kin-island-telemetry {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .app-header.kin-island-header .kin-island-status,
+  .app-header.kin-island-header .island-status,
+  .app-header.kin-island-header .kin-status-wrap {
+    max-width: 185px;
+    flex: 0 1 auto;
+  }
+
+  .app-header.kin-island-header .kin-island-sep,
+  .app-header.kin-island-header .kin-island-divider {
+    display: none;
+  }
+
+  .app-header.kin-island-header .header-nav {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: flex-start;
+    justify-content: safe center;
+    gap: 0.28rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.35rem;
+    scrollbar-width: none;
+    padding: 0.4rem 0.2rem 0.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .app-header.kin-island-header .header-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Trailing inline spacer so final nav pill is never flush/clipped in RTL scroll */
+  .app-header.kin-island-header .header-nav::after {
+    content: '';
+    flex: 0 0 0.4rem;
+  }
+
+  .app-header.kin-island-header .hnav-btn {
+    padding: 0.36rem 0.7rem;
+    font-size: 0.8rem;
+    scroll-snap-align: start;
+  }
+
+  .app-header.kin-island-header .hnav-btn.hnav-glow {
+    padding: 0.38rem 0.84rem;
+    box-shadow:
+      0 0 16px rgba(217, 255, 63, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  }
+}
+
+/* Mobile Phones (<= 640px): ultra-sleek compact island, zero clipped pills */
+@media (max-width: 640px) {
+  .app-header.kin-island-header {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    padding: 0 8px;
+  }
+
+  .app-header.kin-island-header .kin-island-bar,
+  .app-header.kin-island-header > .header-inner {
+    max-width: 100%;
+    border-radius: 14px;
+    padding: 0.36rem 0.46rem 0.3rem;
+    row-gap: 0.3rem;
+    column-gap: 0.34rem;
+  }
+
+  .app-header.kin-island-header .brand-avatar-wrap,
+  .app-header.kin-island-header .brand-avatar,
+  .app-header.kin-island-header .kin-island-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  /* Keep top row guaranteed single-line on all phones (avatar + clock + dot + actions) */
+  .app-header.kin-island-header .brand-text {
+    display: none;
+  }
+
+  #islandClock,
+  .kin-island-clock {
+    font-size: 0.7rem;
+    padding: 0.26rem 0.46rem;
+    min-width: 64px;
+    border-radius: 7px;
+  }
+
+  .app-header.kin-island-header .kin-island-status,
+  .app-header.kin-island-header .island-status,
+  .app-header.kin-island-header .kin-status-wrap {
+    max-width: 132px;
+    gap: 0.32rem;
+    padding-inline: 0.1rem;
+  }
+
+  #islandStatusText,
+  .kin-status-text,
+  .kin-island-status-text {
+    font-size: 0.71rem;
+  }
+
+  .app-header.kin-island-header .header-actions {
+    gap: 0.24rem;
+  }
+
+  .app-header.kin-island-header .circle-action-btn,
+  .app-header.kin-island-header .circle-action-btn.circle-action-casio,
+  .app-header.kin-island-header .circle-action-btn.circle-action-soft {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .app-header.kin-island-header .circle-action-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .app-header.kin-island-header .header-nav {
+    justify-content: flex-start;
+    gap: 0.24rem;
+    padding: 0.38rem 0.2rem 0.2rem;
+    scroll-padding-inline: 0.35rem;
+  }
+
+  .app-header.kin-island-header .hnav-btn {
+    padding: 0.34rem 0.64rem;
+    font-size: 0.77rem;
+    border-radius: 9px;
+  }
+
+  .app-header.kin-island-header .hnav-btn.hnav-glow {
+    padding: 0.35rem 0.76rem;
+    font-size: 0.78rem;
+    border-radius: 9px;
+    box-shadow:
+      0 0 14px rgba(217, 255, 63, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* Very narrow mobile screens (<= 430px): keep top row airy & zero wrap */
+@media (max-width: 430px) {
+  .app-header.kin-island-header #islandStatusText,
+  .app-header.kin-island-header .kin-status-text,
+  .app-header.kin-island-header .kin-island-status-text {
+    display: none;
+  }
+}
+
+/* ---- 9. Reduced Motion & Print Safety ---- */
+@media (prefers-reduced-motion: reduce) {
+  #islandLiveDot,
+  .kin-live-dot,
+  .kin-island-live-dot {
+    animation: none !important;
+  }
+
+  .app-header.kin-island-header .kin-island-bar,
+  .app-header.kin-island-header > .header-inner,
+  .app-header.kin-island-header .hnav-btn,
+  .app-header.kin-island-header .circle-action-btn,
+  .app-header.kin-island-header .brand-avatar,
+  .app-header.kin-island-header .kin-island-avatar,
+  #islandStatusText,
+  .kin-island-status-text {
+    transition: none;
+  }
+
+  .app-header.kin-island-header .hnav-btn:hover,
+  .app-header.kin-island-header .circle-action-btn:hover,
+  .app-header.kin-island-header .brand:hover .brand-avatar {
+    transform: none;
+  }
+}
+
+@media print {
+  .app-header.kin-island-header {
+    display: none !important;
+  }
+}

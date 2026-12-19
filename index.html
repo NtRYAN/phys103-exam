@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,6 +14,12 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="css/kin-tokens.css" />
+  <link rel="stylesheet" href="css/kin-island.css" />
+  <link rel="stylesheet" href="css/kin-acts.css" />
+  <link rel="stylesheet" href="css/kin-views.css" />
+  <link rel="stylesheet" href="css/kin-casio-ve.css" />
+  <link rel="stylesheet" href="css/kin-motion.css" />
 </head>
 <body>
   <!-- Layered Ambient Frosted-Glass Physics Mesh & Architectural Depth -->
@@ -27,9 +33,9 @@
     <div class="ambient-eq eq-3" dir="ltr">τ = Iα</div>
   </div>
 
-  <!-- Clean Airy Frosted Glass Header (Reference Editorial Style) -->
-  <header class="app-header">
-    <div class="header-inner">
+  <!-- Floating Dynamic-Island Header (Kin-OS Living Redesign) -->
+  <header class="app-header kin-island-header">
+    <div class="header-inner kin-island-bar">
       <div class="brand" id="brandHomeBtn" role="button" tabindex="0" title="العودة إلى منصة الاختبارات">
         <div class="brand-avatar-wrap">
           <img src="assets/einstein-hero.png" alt="Albert Einstein" class="brand-avatar" />
@@ -41,6 +47,15 @@
             <span class="course-pill" dir="ltr">PHYS 103</span>
           </div>
           <span class="brand-sub">كلية الهندسة · جامعة الملك سعود</span>
+        </div>
+      </div>
+
+      <!-- Compact Live Dynamic-Island Telemetry Cluster -->
+      <div class="kin-island-telemetry" aria-label="حالة المنصة المباشرة">
+        <span class="kin-island-clock" id="islandClock" dir="ltr">00:00:00</span>
+        <div class="kin-island-status">
+          <span class="kin-island-dot kin-live-dot kin-island-live-dot" id="islandLiveDot" data-mode="live" aria-hidden="true"></span>
+          <span class="kin-island-status-text kin-status-text" id="islandStatusText">فيز 103 نشط</span>
         </div>
       </div>
 
@@ -82,7 +97,7 @@
           </svg>
         </button>
         <button class="circle-action-btn circle-action-soft" id="themeToggleBtn" type="button" title="تبديل الوضع الليلي / النهاري" aria-label="تبديل المظهر">
-          <span id="themeIcon">🌙</span>
+          <span id="themeIcon">☀️</span>
         </button>
       </div>
     </div>

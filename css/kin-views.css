@@ -1,0 +1,1356 @@
+/* ==========================================================================
+   PHYS 103 KIN-OS LIVING REDESIGN — SECONDARY PLATFORM VIEWS & FOOTER
+   Owner: @css-views (Builder #13)
+   Covers: Past Exams, Sabr CH1–CH10, Studio ("اصنع محاكيك"), History/Errors,
+           Exam Session, Results & Analytics, Figures/Solutions, Rayan Footer.
+   Theme Parity: Default Dark Obsidian + Electric Lavender (#a78bfa)
+                 + Acid-Lime (#d9ff3f) AND Light Gallery-Paper (#f3f4f8).
+   ========================================================================== */
+
+/* ================= 1. VIEW-LAYER TOKENS (DARK DEFAULT & LIGHT) ================= */
+:root,
+[data-theme="dark"] {
+  --kv-card-bg: var(--kin-surface, rgba(16, 17, 25, 0.78));
+  --kv-card-bg-hover: rgba(23, 25, 38, 0.9);
+  --kv-card-bg-elevated: rgba(18, 20, 31, 0.88);
+  --kv-sub-bg: rgba(255, 255, 255, 0.038);
+  --kv-sub-bg-hover: rgba(167, 139, 250, 0.1);
+  --kv-input-bg: rgba(10, 11, 18, 0.82);
+
+  --kv-border: var(--kin-border, rgba(255, 255, 255, 0.12));
+  --kv-border-strong: var(--kin-border-strong, rgba(255, 255, 255, 0.22));
+  --kv-border-hover: rgba(167, 139, 250, 0.54);
+
+  --kv-specular: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --kv-specular-hover: inset 0 1px 0 rgba(196, 181, 253, 0.28);
+  --kv-top-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 34%);
+
+  --kv-shadow: 0 14px 38px rgba(0, 0, 0, 0.48);
+  --kv-shadow-hover: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 28px rgba(167, 139, 250, 0.15);
+
+  --kv-lavender: var(--kin-lavender, #a78bfa);
+  --kv-lavender-strong: #c4b5fd;
+  --kv-lavender-soft: var(--kin-lavender-soft, rgba(167, 139, 250, 0.16));
+
+  --kv-lime: var(--kin-lime, #d9ff3f);
+  --kv-lime-hover: var(--kin-lime-hover, #e5ff6b);
+  --kv-lime-ink: var(--kin-lime-ink, #090a0f);
+
+  --kv-ring-cutout: #11131e;
+  --kv-footer-bg: rgba(9, 10, 16, 0.88);
+}
+
+[data-theme="light"] {
+  --kv-card-bg: rgba(255, 255, 255, 0.82);
+  --kv-card-bg-hover: rgba(255, 255, 255, 0.96);
+  --kv-card-bg-elevated: rgba(255, 255, 255, 0.92);
+  --kv-sub-bg: rgba(15, 23, 42, 0.036);
+  --kv-sub-bg-hover: rgba(124, 58, 237, 0.075);
+  --kv-input-bg: rgba(255, 255, 255, 0.94);
+
+  --kv-border: rgba(15, 23, 42, 0.11);
+  --kv-border-strong: rgba(15, 23, 42, 0.2);
+  --kv-border-hover: rgba(124, 58, 237, 0.46);
+
+  --kv-specular: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --kv-specular-hover: inset 0 1px 0 rgba(255, 255, 255, 1);
+  --kv-top-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, transparent 34%);
+
+  --kv-shadow: 0 12px 32px rgba(15, 23, 42, 0.075);
+  --kv-shadow-hover: 0 16px 38px rgba(109, 40, 217, 0.13), 0 4px 14px rgba(15, 23, 42, 0.06);
+
+  --kv-lavender: #7c3aed;
+  --kv-lavender-strong: #5b21b6;
+  --kv-lavender-soft: rgba(124, 58, 237, 0.1);
+
+  --kv-lime: var(--kin-lime, #d9ff3f);
+  --kv-lime-hover: #cef52c;
+  --kv-lime-ink: var(--kin-lime-ink, #090a0f);
+
+  --kv-ring-cutout: #ffffff;
+  --kv-footer-bg: rgba(255, 255, 255, 0.86);
+}
+
+
+/* ================= 2. NON-HOME MAIN OFFSET (CLEARS FLOATING ISLAND) ================= */
+.app-main {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 5.5rem 1.35rem 4.25rem;
+}
+
+body.kin-home-active .app-main {
+  max-width: 100%;
+  padding: 0;
+}
+
+
+/* ================= 3. KIN-OS BUTTON SYSTEM & STUDIO ACID-LIME CTA ================= */
+.btn {
+  border-radius: 11px;
+  letter-spacing: 0.01em;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    filter 0.18s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--kv-lavender);
+  outline-offset: 2px;
+}
+
+/* Primary Electric Lavender-Indigo Action */
+.btn-primary {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 54%, #6366f1 100%);
+  color: #ffffff;
+  border: 1px solid rgba(196, 181, 253, 0.34);
+  box-shadow:
+    0 6px 20px rgba(124, 58, 237, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #9b6dff 0%, #8b5cf6 52%, #7174fa 100%);
+  border-color: rgba(221, 214, 254, 0.55);
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 10px 28px rgba(139, 92, 246, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+[data-theme="light"] .btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 54%, #4f46e5 100%);
+  border-color: rgba(109, 40, 217, 0.28);
+  box-shadow:
+    0 6px 18px rgba(109, 40, 217, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+[data-theme="light"] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 52%, #5b54ee 100%);
+  box-shadow:
+    0 10px 26px rgba(109, 40, 217, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Secondary Frosted Lavender Button */
+.btn-secondary {
+  background: var(--kv-lavender-soft);
+  color: var(--kv-lavender-strong);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(167, 139, 250, 0.24);
+  border-color: rgba(196, 181, 253, 0.58);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+[data-theme="light"] .btn-secondary {
+  border-color: rgba(124, 58, 237, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="light"] .btn-secondary:hover:not(:disabled) {
+  background: rgba(124, 58, 237, 0.17);
+  border-color: rgba(124, 58, 237, 0.45);
+  color: #4c1d95;
+}
+
+/* Outline Glass Button */
+.btn-outline {
+  background: var(--kv-sub-bg);
+  color: var(--text);
+  border: 1px solid var(--kv-border-strong);
+  box-shadow: var(--kv-specular);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--kv-sub-bg-hover);
+  border-color: var(--kv-border-hover);
+  color: var(--kv-lavender-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--kv-sub-bg-hover);
+  color: var(--text);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: 1px solid rgba(110, 231, 183, 0.34);
+  box-shadow:
+    0 6px 20px rgba(16, 185, 129, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.btn-success:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  border: 1px solid rgba(252, 165, 165, 0.3);
+  box-shadow:
+    0 6px 20px rgba(220, 38, 38, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px rgba(220, 38, 38, 0.38);
+}
+
+.btn-icon-only {
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+  color: var(--text);
+  box-shadow: var(--kv-specular);
+}
+
+.btn-icon-only:hover:not(:disabled) {
+  background: var(--kv-sub-bg-hover);
+  border-color: var(--kv-border-hover);
+  color: var(--kv-lavender-strong);
+}
+
+/* Shimmer Kin-OS Lavender-Indigo Button */
+.btn-shimmer {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 46%, #a78bfa 100%);
+  background-size: 220% 220%;
+  color: #ffffff;
+  border: 1px solid rgba(221, 214, 254, 0.42);
+  box-shadow:
+    0 10px 28px rgba(139, 92, 246, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-shimmer:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px rgba(139, 92, 246, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Signature Acid-Lime Studio Launch Primary CTA (Ultra High-Contrast Dark Ink) */
+#launchStudioBtn {
+  background: linear-gradient(135deg, var(--kv-lime) 0%, #c6f421 100%);
+  background-size: 100% 100%;
+  animation: none;
+  color: var(--kv-lime-ink);
+  font-weight: 900;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 12px;
+  box-shadow:
+    0 10px 30px rgba(217, 255, 63, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+#launchStudioBtn:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--kv-lime-hover) 0%, var(--kv-lime) 100%);
+  color: var(--kv-lime-ink);
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 38px rgba(217, 255, 63, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+#launchStudioBtn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+#launchStudioBtn:disabled {
+  opacity: 0.42;
+  box-shadow: none;
+  transform: none;
+}
+
+[data-theme="light"] #launchStudioBtn {
+  border-color: rgba(9, 10, 15, 0.24);
+  box-shadow:
+    0 10px 26px rgba(15, 23, 42, 0.14),
+    0 0 18px rgba(217, 255, 63, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+[data-theme="light"] #launchStudioBtn:hover:not(:disabled) {
+  border-color: rgba(9, 10, 15, 0.38);
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.18),
+    0 0 24px rgba(217, 255, 63, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Harmonized Manim Visual Explainer Trigger Button (aligned with kin-casio-ve.css) */
+.btn-video-explainer {
+  background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 55%, #7c3aed 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(167, 139, 250, 0.52);
+  box-shadow:
+    0 6px 20px rgba(109, 40, 217, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  font-weight: 800;
+}
+
+.btn-video-explainer:hover:not(:disabled) {
+  filter: brightness(1.09);
+  border-color: rgba(217, 255, 63, 0.58);
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 26px rgba(124, 58, 237, 0.44),
+    0 0 18px rgba(217, 255, 63, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+
+/* ================= 4. HEADINGS, TABS, INPUTS & BADGES ================= */
+.section-head {
+  margin-bottom: 1.2rem;
+}
+
+.section-head h2 {
+  font-size: 1.32rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.tab-group {
+  background: var(--kv-card-bg);
+  border: 1px solid var(--kv-border);
+  border-radius: 13px;
+  padding: 0.28rem;
+  gap: 0.26rem;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  box-shadow: var(--kv-specular), 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="light"] .tab-group {
+  box-shadow: var(--kv-specular), 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.tab-btn {
+  border-radius: 9px;
+  padding: 0.46rem 0.95rem;
+  color: var(--text-muted);
+  transition: all 0.16s ease;
+}
+
+.tab-btn:hover:not(.active) {
+  background: var(--kv-sub-bg-hover);
+  color: var(--text);
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  color: #ffffff;
+  box-shadow:
+    0 4px 14px rgba(139, 92, 246, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* Inputs & Selects */
+.input-search,
+.select-input {
+  background: var(--kv-input-bg);
+  border: 1px solid var(--kv-border-strong);
+  border-radius: 11px;
+  padding: 0.54rem 0.85rem;
+  color: var(--text);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+[data-theme="light"] .input-search,
+[data-theme="light"] .select-input {
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.input-search::placeholder {
+  color: var(--text-soft);
+}
+
+.input-search:focus,
+.select-input:focus {
+  outline: none;
+  border-color: var(--kv-lavender);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.22);
+}
+
+.select-input option {
+  background: #11131e;
+  color: #f1f5f9;
+}
+
+[data-theme="light"] .select-input option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Badges with Hairline Precision */
+.badge {
+  border: 1px solid transparent;
+  letter-spacing: 0.01em;
+}
+
+.badge-mid1,
+[data-theme="dark"] .badge-mid1 {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: #38bdf8;
+}
+
+.badge-mid2,
+[data-theme="dark"] .badge-mid2 {
+  background: rgba(167, 139, 250, 0.15);
+  border-color: rgba(167, 139, 250, 0.34);
+  color: #c4b5fd;
+}
+
+.badge-final,
+[data-theme="dark"] .badge-final {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.32);
+  color: #fbbf24;
+}
+
+.badge-chapter {
+  background: var(--kv-lavender-soft);
+  border-color: rgba(167, 139, 250, 0.3);
+  color: var(--kv-lavender-strong);
+}
+
+.badge-score {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.34);
+  color: #34d399;
+}
+
+.badge-generated {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.18), rgba(217, 255, 63, 0.16));
+  border-color: rgba(217, 255, 63, 0.36);
+  color: #e9ff88;
+}
+
+[data-theme="light"] .badge-mid1 {
+  background: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.24);
+  color: #0369a1;
+}
+
+[data-theme="light"] .badge-mid2 {
+  background: rgba(124, 58, 237, 0.1);
+  border-color: rgba(124, 58, 237, 0.24);
+  color: #6d28d9;
+}
+
+[data-theme="light"] .badge-final {
+  background: rgba(217, 119, 6, 0.11);
+  border-color: rgba(217, 119, 6, 0.26);
+  color: #b45309;
+}
+
+[data-theme="light"] .badge-chapter {
+  border-color: rgba(124, 58, 237, 0.22);
+}
+
+[data-theme="light"] .badge-score {
+  background: rgba(5, 150, 105, 0.1);
+  border-color: rgba(5, 150, 105, 0.24);
+  color: #047857;
+}
+
+[data-theme="light"] .badge-generated {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.11), rgba(217, 255, 63, 0.34));
+  border-color: rgba(109, 40, 217, 0.26);
+  color: #4c1d95;
+}
+
+
+/* ================= 5. HAIRLINE OBSIDIAN GLASS CARDS ================= */
+.exam-card,
+.section-card,
+.preset-card,
+.panel-card,
+.question-card,
+.exam-sidebar,
+.exam-topbar,
+.result-hero,
+.sabr-ch-banner,
+.studio-summary-box {
+  background-color: var(--kv-card-bg);
+  background-image: var(--kv-top-sheen);
+  border: 1px solid var(--kin-border, var(--kv-border));
+  border-radius: 16px;
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: var(--kv-shadow), var(--kv-specular);
+}
+
+.exam-card,
+.section-card,
+.preset-card {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.exam-card:hover,
+.section-card:hover,
+.preset-card:hover {
+  background-color: var(--kv-card-bg-hover);
+  border-color: var(--kv-border-hover);
+  box-shadow: var(--kv-shadow-hover), var(--kv-specular-hover);
+  transform: translateY(-2.5px);
+}
+
+
+/* ================= 6. PAST EXAMS & SABR CH1–CH10 VIEWS ================= */
+.exam-search-bar {
+  margin-bottom: 1.15rem;
+}
+
+.exam-card h3 {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.exam-meta {
+  color: var(--text-soft);
+}
+
+/* Sabr Chapter Strip Pills */
+.sabr-chapter-strip {
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.sabr-ch-btn {
+  background-color: var(--kv-card-bg);
+  background-image: var(--kv-top-sheen);
+  border: 1px solid var(--kv-border);
+  border-radius: 11px;
+  color: var(--text-muted);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: var(--kv-specular);
+  transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sabr-ch-btn:hover:not(.active) {
+  border-color: var(--kv-border-hover);
+  background-color: var(--kv-card-bg-hover);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.sabr-ch-btn.active {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  border-color: rgba(196, 181, 253, 0.52);
+  color: #ffffff;
+  box-shadow:
+    0 6px 20px rgba(139, 92, 246, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Sabr Chapter Banner */
+.sabr-ch-banner {
+  background-image:
+    radial-gradient(ellipse 58% 120% at 92% 0%, rgba(167, 139, 250, 0.15), transparent 65%),
+    var(--kv-top-sheen);
+  border-color: rgba(167, 139, 250, 0.24);
+  padding: 1.25rem 1.45rem;
+}
+
+[data-theme="light"] .sabr-ch-banner {
+  background-image:
+    radial-gradient(ellipse 58% 120% at 92% 0%, rgba(124, 58, 237, 0.09), transparent 65%),
+    var(--kv-top-sheen);
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+/* Sabr Section Cards */
+.section-card-en {
+  font-family: 'JetBrains Mono', 'Inter', monospace;
+  font-size: 0.84rem;
+  color: var(--kv-lavender-strong);
+}
+
+.section-card-ar {
+  color: var(--text);
+}
+
+
+/* ================= 7. ABU AL-REESH SIMULATOR STUDIO ("اصنع محاكيك") ================= */
+.studio-hero {
+  background-color: var(--kv-card-bg-elevated);
+  background-image:
+    radial-gradient(ellipse 52% 110% at 94% 0%, rgba(167, 139, 250, 0.2), transparent 66%),
+    radial-gradient(ellipse 42% 90% at 8% 100%, rgba(217, 255, 63, 0.09), transparent 65%),
+    var(--kv-top-sheen);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 18px;
+  padding: 1.5rem 1.65rem;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: var(--kv-shadow), inset 0 1px 0 rgba(196, 181, 253, 0.22);
+}
+
+[data-theme="light"] .studio-hero {
+  background-image:
+    radial-gradient(ellipse 52% 110% at 94% 0%, rgba(124, 58, 237, 0.1), transparent 66%),
+    radial-gradient(ellipse 42% 90% at 8% 100%, rgba(217, 255, 63, 0.22), transparent 65%),
+    var(--kv-top-sheen);
+  border-color: rgba(124, 58, 237, 0.22);
+  box-shadow: var(--kv-shadow), var(--kv-specular);
+}
+
+.preset-card {
+  border: 1px solid var(--kv-border);
+  border-radius: 15px;
+}
+
+.preset-card.active {
+  border-color: var(--kv-lavender);
+  background-color: rgba(167, 139, 250, 0.13);
+  background-image:
+    linear-gradient(145deg, rgba(167, 139, 250, 0.18), rgba(217, 255, 63, 0.05) 100%);
+  box-shadow:
+    0 0 0 1px rgba(167, 139, 250, 0.32),
+    0 12px 30px rgba(139, 92, 246, 0.2),
+    inset 0 1px 0 rgba(217, 255, 63, 0.32);
+}
+
+[data-theme="light"] .preset-card.active {
+  background-color: rgba(124, 58, 237, 0.075);
+  background-image:
+    linear-gradient(145deg, rgba(124, 58, 237, 0.11), rgba(217, 255, 63, 0.14) 100%);
+  box-shadow:
+    0 0 0 1px rgba(124, 58, 237, 0.28),
+    0 12px 28px rgba(109, 40, 217, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Chapter Weight Steppers */
+.weight-row {
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+  border-radius: 12px;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.weight-row:hover {
+  border-color: rgba(167, 139, 250, 0.34);
+}
+
+.weight-row.has-q {
+  border-color: rgba(167, 139, 250, 0.44);
+  background: rgba(167, 139, 250, 0.09);
+  box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.12);
+}
+
+[data-theme="light"] .weight-row.has-q {
+  border-color: rgba(124, 58, 237, 0.36);
+  background: rgba(124, 58, 237, 0.06);
+}
+
+.weight-row.has-q .step-val {
+  color: var(--kv-lime);
+}
+
+[data-theme="light"] .weight-row.has-q .step-val {
+  color: #6d28d9;
+}
+
+.step-btn {
+  border-radius: 8px;
+  border: 1px solid var(--kv-border-strong);
+  background: var(--kv-input-bg);
+  color: var(--text);
+  transition: all 0.14s ease;
+}
+
+.step-btn:hover {
+  border-color: var(--kv-lavender);
+  color: var(--kv-lavender-strong);
+  background: var(--kv-lavender-soft);
+}
+
+/* Sticky Studio Summary Inspector */
+.studio-summary-box {
+  top: 5.5rem;
+  border-radius: 18px;
+  padding: 1.4rem;
+}
+
+.bp-row {
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+  border-radius: 9px;
+  padding: 0.38rem 0.65rem;
+}
+
+.studio-field label {
+  color: var(--text-muted);
+}
+
+
+/* ================= 8. HISTORY & SMART ERRORS VIEW ================= */
+.history-item {
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+  border-radius: 12px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.history-item:hover {
+  border-color: rgba(167, 139, 250, 0.38);
+  background: var(--kv-sub-bg-hover);
+}
+
+.history-score {
+  font-family: 'JetBrains Mono', 'Inter', monospace;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.ch-chip {
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+  border-radius: 10px;
+}
+
+.ch-chip:hover {
+  border-color: var(--kv-border-hover);
+}
+
+.ch-chip.selected {
+  background: var(--kv-lavender-soft);
+  border-color: var(--kv-lavender);
+  color: var(--kv-lavender-strong);
+}
+
+.ch-chip input {
+  accent-color: var(--kv-lavender);
+}
+
+
+/* ================= 9. EXAM SESSION VIEW ================= */
+.exam-topbar {
+  padding: 0.95rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.exam-g-note {
+  font-family: 'JetBrains Mono', 'Inter', monospace;
+  color: var(--kv-lavender-strong);
+  background: var(--kv-lavender-soft);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  border-radius: 7px;
+  padding: 0.16rem 0.6rem;
+}
+
+.timer-box {
+  background: var(--kv-input-bg);
+  border: 1px solid var(--kv-border-strong);
+  border-radius: 11px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--kv-specular);
+}
+
+.timer-box.warn {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.18);
+}
+
+.timer-box.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: rgba(248, 113, 113, 0.62);
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.24);
+}
+
+.question-card {
+  border-radius: 18px;
+  padding: 1.55rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.question-card-header {
+  border-bottom: 1px solid var(--kv-border);
+}
+
+.q-num-badge {
+  color: var(--text);
+}
+
+.flag-btn.flagged {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.question-stem {
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+/* --- Figures, Original Sabr Images & Generated SVGs (100% Crisp, Zero-Clipping) --- */
+.question-figure {
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.figure-img-wrap img,
+.figure-slide-wrap img {
+  max-width: 100%;
+  max-height: 280px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: 9px;
+  background: #ffffff;
+  padding: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+/* Original Sabr Image Questions — Guaranteed Contrast in Both Dark & Light */
+.sabr-q-image-box {
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin: 0.6rem 0 1.3rem;
+  max-width: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.sabr-q-image-box.theme-light {
+  background: #ffffff;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] .sabr-q-image-box.theme-light {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.sabr-q-image-box.theme-navy {
+  background: #0e1d52;
+  border: 1px solid rgba(167, 139, 250, 0.38);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+.sabr-q-image-box img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+/* Generated Simulator Physics SVG Diagrams — Midnight Blueprint (Dark) / Paper Blueprint (Light) */
+.figure-gen-svg-wrap,
+[data-theme="dark"] .figure-gen-svg-wrap {
+  margin: 1rem auto 1.3rem;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  background-color: #0d101b;
+  background-image:
+    linear-gradient(to right, rgba(167, 139, 250, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 26px rgba(0, 0, 0, 0.32);
+  direction: ltr;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+[data-theme="light"] .figure-gen-svg-wrap {
+  background-color: #f8fafc;
+  background-image:
+    linear-gradient(to right, rgba(124, 58, 237, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 58, 237, 0.048) 1px, transparent 1px);
+  border-color: rgba(124, 58, 237, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.gen-svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  display: block;
+  color: #eef0ff;
+  overflow: visible;
+}
+
+[data-theme="light"] .gen-svg {
+  color: #0f172a;
+}
+
+/* Lift dark-ink SVG vector hues in Dark Obsidian mode for razor-sharp contrast */
+:root:not([data-theme="light"]) .figure-gen-svg-wrap .gen-svg [stroke="#2563eb"],
+[data-theme="dark"] .figure-gen-svg-wrap .gen-svg [stroke="#2563eb"] {
+  stroke: #a78bfa;
+}
+:root:not([data-theme="light"]) .figure-gen-svg-wrap .gen-svg [fill="#2563eb"],
+[data-theme="dark"] .figure-gen-svg-wrap .gen-svg [fill="#2563eb"] {
+  fill: #a78bfa;
+}
+:root:not([data-theme="light"]) .figure-gen-svg-wrap .gen-svg [stroke="#dc2626"],
+[data-theme="dark"] .figure-gen-svg-wrap .gen-svg [stroke="#dc2626"] {
+  stroke: #f87171;
+}
+:root:not([data-theme="light"]) .figure-gen-svg-wrap .gen-svg [fill="#dc2626"],
+[data-theme="dark"] .figure-gen-svg-wrap .gen-svg [fill="#dc2626"] {
+  fill: #f87171;
+}
+:root:not([data-theme="light"]) .figure-gen-svg-wrap .gen-svg [stroke="#059669"],
+[data-theme="dark"] .figure-gen-svg-wrap .gen-svg [stroke="#059669"] {
+  stroke: #34d399;
+}
+:root:not([data-theme="light"]) .figure-gen-svg-wrap .gen-svg [fill="#059669"],
+[data-theme="dark"] .figure-gen-svg-wrap .gen-svg [fill="#059669"] {
+  fill: #34d399;
+}
+
+/* --- Answer Option Buttons (Crisp States in Both Themes) --- */
+.option-btn {
+  background: var(--kv-sub-bg);
+  border: 1.5px solid var(--kv-border);
+  border-radius: 13px;
+  color: var(--text);
+  min-width: 0;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.option-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+button.option-btn:hover:not(:disabled) {
+  border-color: var(--kv-border-hover);
+  background: var(--kv-sub-bg-hover);
+  transform: translateY(-1px);
+}
+
+.option-letter {
+  font-family: 'JetBrains Mono', 'Inter', monospace;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid var(--kv-border-strong);
+  color: var(--text-muted);
+  transition: all 0.16s ease;
+}
+
+[data-theme="light"] .option-letter {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #334155;
+}
+
+.option-btn:disabled:not(.correct):not(.wrong):not(.selected) {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.option-btn.selected {
+  border-color: var(--kv-lavender);
+  background: rgba(167, 139, 250, 0.16);
+  box-shadow:
+    0 0 0 1px rgba(167, 139, 250, 0.28),
+    0 8px 22px rgba(139, 92, 246, 0.18);
+}
+
+.option-btn.selected .option-letter {
+  background: var(--kv-lavender);
+  color: var(--kv-lime-ink);
+  border-color: var(--kv-lavender);
+}
+
+[data-theme="light"] .option-btn.selected {
+  background: rgba(124, 58, 237, 0.1);
+  box-shadow:
+    0 0 0 1px rgba(124, 58, 237, 0.25),
+    0 6px 18px rgba(109, 40, 217, 0.12);
+}
+
+[data-theme="light"] .option-btn.selected .option-letter {
+  background: #7c3aed;
+  color: #ffffff;
+  border-color: #7c3aed;
+}
+
+.option-btn.correct {
+  opacity: 1;
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.16);
+  color: #ecfdf5;
+  box-shadow:
+    0 0 0 1px rgba(16, 185, 129, 0.28),
+    0 8px 22px rgba(16, 185, 129, 0.16);
+}
+
+.option-btn.correct .option-letter {
+  background: #10b981;
+  color: #ffffff;
+  border-color: #34d399;
+}
+
+[data-theme="light"] .option-btn.correct {
+  border-color: #059669;
+  background: rgba(5, 150, 105, 0.11);
+  color: #064e3b;
+  box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.2);
+}
+
+.option-btn.wrong {
+  opacity: 1;
+  border-color: #f87171;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fef2f2;
+  box-shadow:
+    0 0 0 1px rgba(248, 113, 113, 0.26),
+    0 8px 22px rgba(239, 68, 68, 0.15);
+}
+
+.option-btn.wrong .option-letter {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #f87171;
+}
+
+[data-theme="light"] .option-btn.wrong {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+  color: #7f1d1d;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.18);
+}
+
+/* --- Step-by-Step Solution Box (Crisp & Zero-Clipping KaTeX) --- */
+.solution-box {
+  margin-top: 1.3rem;
+  padding: 1.15rem 1.3rem;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.09) 0%, rgba(14, 16, 25, 0.9) 46%);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-right: 4px solid #10b981;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.solution-box.wrong-border {
+  background: linear-gradient(155deg, rgba(239, 68, 68, 0.1) 0%, rgba(14, 16, 25, 0.9) 46%);
+  border-color: rgba(248, 113, 113, 0.32);
+  border-right-color: #f87171;
+}
+
+[data-theme="light"] .solution-box {
+  background: linear-gradient(155deg, rgba(236, 253, 245, 0.95) 0%, rgba(255, 255, 255, 0.95) 55%);
+  border-color: rgba(5, 150, 105, 0.28);
+  border-right-color: #059669;
+  box-shadow: 0 4px 16px rgba(5, 150, 105, 0.06);
+}
+
+[data-theme="light"] .solution-box.wrong-border {
+  background: linear-gradient(155deg, rgba(254, 242, 242, 0.95) 0%, rgba(255, 255, 255, 0.95) 55%);
+  border-color: rgba(220, 38, 38, 0.26);
+  border-right-color: #dc2626;
+  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.06);
+}
+
+.solution-title {
+  color: var(--text);
+}
+
+.solution-body {
+  color: var(--text);
+  overflow-wrap: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.solution-body .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.3rem 0.1rem;
+}
+
+.question-nav-footer {
+  border-top: 1px solid var(--kv-border);
+}
+
+/* --- Exam Sidebar & Question Palette Dots --- */
+.exam-sidebar {
+  top: 5.5rem;
+  border-radius: 18px;
+  padding: 1.2rem;
+}
+
+.progress-track {
+  height: 9px;
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #7c3aed 0%, #a78bfa 64%, var(--kv-lime) 100%);
+}
+
+[data-theme="light"] .progress-fill {
+  background: linear-gradient(90deg, #6d28d9 0%, #8b5cf6 68%, #a3e635 100%);
+}
+
+.q-dot {
+  font-family: 'JetBrains Mono', 'Inter', monospace;
+  background: var(--kv-sub-bg);
+  border: 1.5px solid var(--kv-border);
+  color: var(--text);
+  border-radius: 10px;
+}
+
+.q-dot:hover {
+  border-color: var(--kv-lavender);
+  background: var(--kv-sub-bg-hover);
+}
+
+.q-dot.current {
+  border-color: var(--kv-lime);
+  box-shadow: 0 0 0 3px rgba(217, 255, 63, 0.26);
+}
+
+[data-theme="light"] .q-dot.current {
+  border-color: #6d28d9;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.24);
+}
+
+.q-dot.answered {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  border-color: #a78bfa;
+  color: #ffffff;
+}
+
+.q-dot.p-correct {
+  background: #10b981;
+  border-color: #34d399;
+  color: #ffffff;
+}
+
+.q-dot.p-wrong {
+  background: #ef4444;
+  border-color: #f87171;
+  color: #ffffff;
+}
+
+.q-dot.flagged::after {
+  background: #fbbf24;
+  box-shadow: 0 0 0 2px var(--kv-ring-cutout);
+}
+
+
+/* ================= 10. RESULTS & ANALYTICS VIEW ================= */
+.result-hero {
+  border-radius: 20px;
+  background-image:
+    radial-gradient(ellipse 56% 100% at 88% 0%, rgba(167, 139, 250, 0.15), transparent 68%),
+    var(--kv-top-sheen);
+  border-color: rgba(167, 139, 250, 0.24);
+}
+
+[data-theme="light"] .result-hero {
+  background-image:
+    radial-gradient(ellipse 56% 100% at 88% 0%, rgba(124, 58, 237, 0.08), transparent 68%),
+    var(--kv-top-sheen);
+  border-color: rgba(124, 58, 237, 0.18);
+}
+
+.score-ring {
+  box-shadow: 0 0 32px rgba(167, 139, 250, 0.16);
+}
+
+.score-ring::before {
+  background: var(--kv-ring-cutout);
+  border: 1px solid var(--kv-border);
+}
+
+.score-ring-pct {
+  font-family: 'JetBrains Mono', 'Inter', monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.kpi-chip {
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+  border-radius: 11px;
+}
+
+.ch-bar-card {
+  background: var(--kv-sub-bg);
+  border: 1px solid var(--kv-border);
+  border-radius: 13px;
+  transition: border-color 0.16s ease;
+}
+
+.ch-bar-card:hover {
+  border-color: rgba(167, 139, 250, 0.36);
+}
+
+
+/* ================= 11. OBSIDIAN GLASS FOOTER (ATTRIBUTION: RAYAN) ================= */
+.app-footer {
+  position: relative;
+  z-index: 12;
+  background: var(--kv-footer-bg);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-top: 1px solid var(--kv-border);
+  box-shadow: inset 0 1px 0 rgba(167, 139, 250, 0.16);
+  padding: 1.45rem 1.35rem;
+}
+
+[data-theme="light"] .app-footer {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 -6px 24px rgba(15, 23, 42, 0.04);
+}
+
+.footer-avatar {
+  border: 1.5px solid rgba(167, 139, 250, 0.5);
+  box-shadow: 0 4px 16px rgba(167, 139, 250, 0.22);
+}
+
+.footer-title {
+  color: var(--text);
+}
+
+.footer-sub {
+  color: var(--text-soft);
+}
+
+.rights-badge {
+  background: rgba(167, 139, 250, 0.11);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  color: #f3f4fa;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.rights-badge strong {
+  color: var(--kv-lime);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="light"] .rights-badge {
+  background: rgba(124, 58, 237, 0.08);
+  border-color: rgba(124, 58, 237, 0.24);
+  color: #0f172a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+[data-theme="light"] .rights-badge strong {
+  color: #6d28d9;
+}
+
+.footer-quote {
+  color: var(--text-soft);
+  opacity: 0.9;
+}
+
+
+/* ================= 12. RESPONSIVE SAFEGUARDS (TABLET & MOBILE) ================= */
+@media (max-width: 960px) {
+  body:not(.kin-home-active) .app-main {
+    padding: 6rem 1rem 4.25rem;
+  }
+
+  .studio-summary-box,
+  .exam-sidebar {
+    position: static;
+  }
+}
+
+/* Matches kin-island.css two-tier floating island breakpoint (<= 900px) */
+@media (max-width: 900px) {
+  body:not(.kin-home-active) .app-main {
+    padding-top: calc(7.6rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  body:not(.kin-home-active) .app-main {
+    padding: calc(7.25rem + env(safe-area-inset-top, 0px)) 0.8rem calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .studio-hero,
+  .sabr-ch-banner,
+  .exam-topbar,
+  .question-card,
+  .result-hero {
+    padding: 1.1rem;
+    border-radius: 15px;
+  }
+
+  .sabr-q-image-box,
+  .figure-gen-svg-wrap {
+    padding: 0.65rem;
+  }
+
+  .question-nav-footer {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .options-grid-abcd {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -1,0 +1,434 @@
+/* ==========================================================================
+   PHYS 103 — Kin-OS Living Redesign Design System Tokens & Base Foundations
+   Owner: @css-tokens (Builder #10 of 20)
+   Loaded immediately after styles.css to unify Dark (default) & Light themes.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DEFAULT OBSIDIAN DARK TOKENS (:root + [data-theme="dark"])
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Kin-OS Signature Brand & Structural Palette (Invariant Swatches) */
+  --kin-obsidian: #07070b;
+  --kin-obsidian-2: #0f1018;
+  --kin-obsidian-3: #161824;
+  --kin-bg: var(--kin-obsidian);
+  --kin-paper: #f3f4f8;
+  --kin-paper-2: #ffffff;
+  --kin-paper-subtle: #e9ecf4;
+
+  --kin-lavender: #a78bfa;
+  --kin-lavender-bright: #c4b5fd;
+  --kin-lavender-deep: #7c3aed;
+  --kin-lavender-soft: rgba(167, 139, 250, 0.16);
+  --kin-lavender-glow: rgba(167, 139, 250, 0.34);
+
+  --kin-lime: #d9ff3f;
+  --kin-lime-hover: #e5ff6b;
+  --kin-lime-soft: rgba(217, 255, 63, 0.14);
+  --kin-lime-glow: rgba(217, 255, 63, 0.35);
+  --kin-lime-ink: #090a0f;
+
+  /* Kin-OS Adaptive Surfaces, Borders & Ink (Dark Obsidian Default) */
+  --kin-page-bg: var(--kin-obsidian);
+  --kin-surface: rgba(18, 19, 27, 0.78);
+  --kin-surface-strong: rgba(14, 15, 22, 0.90);
+  --kin-surface-hover: rgba(27, 29, 42, 0.88);
+  --kin-surface-dark: rgba(18, 19, 27, 0.78);
+  --kin-border: rgba(255, 255, 255, 0.12);
+  --kin-border-strong: rgba(255, 255, 255, 0.22);
+  --kin-border-dark: rgba(255, 255, 255, 0.12);
+  --kin-specular: rgba(255, 255, 255, 0.09);
+
+  --kin-text: #f3f4f8;
+  --kin-text-muted: #b4b7cc;
+  --kin-text-soft: #8488a3;
+
+  /* Kin-OS Typography, Radii, Blur, Elevation & Motion Scales */
+  --kin-font-sans: 'Cairo', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --kin-font-latin: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+  --kin-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --kin-radius-xs: 8px;
+  --kin-radius-sm: 12px;
+  --kin-radius-md: 16px;
+  --kin-radius-lg: 22px;
+  --kin-radius-xl: 28px;
+  --kin-radius-pill: 999px;
+
+  --kin-blur-sm: blur(14px) saturate(155%);
+  --kin-blur-md: blur(22px) saturate(175%);
+  --kin-blur-lg: blur(28px) saturate(185%);
+
+  --kin-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.42);
+  --kin-shadow-md: 0 12px 34px rgba(0, 0, 0, 0.52);
+  --kin-shadow-lg: 0 26px 68px rgba(0, 0, 0, 0.66);
+  --kin-shadow-island: 0 14px 44px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  --kin-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kin-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Z-Index Hierarchy (Modals ALWAYS above FAB and Dynamic-Island) */
+  --kin-z-canvas: 1;
+  --kin-z-content: 10;
+  --kin-z-dock: 30;
+  --kin-z-island: 60;
+  --kin-z-fab: 90;
+  --kin-z-modal: 1000;
+
+  /* Legacy Platform Token Overrides — Obsidian + Electric Lavender + Acid-Lime */
+  --bg: #07070b;
+  --surface: #0f1018;
+  --surface-alt: #151722;
+  --surface-hover: #1d2030;
+  --text: #f3f4f8;
+  --text-muted: #b5b8cc;
+  --text-soft: #8589a4;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  --primary: #8b5cf6;
+  --primary-hover: #a78bfa;
+  --primary-soft: rgba(167, 139, 250, 0.16);
+  --accent: #6366f1;
+
+  --royal: #a78bfa;
+  --royal-deep: #7c3aed;
+  --royal-bright: #c4b5fd;
+
+  --success: #34d399;
+  --success-bg: rgba(52, 211, 153, 0.15);
+  --danger: #fb7185;
+  --danger-bg: rgba(251, 113, 133, 0.15);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.15);
+
+  --glass-bg: rgba(18, 19, 27, 0.78);
+  --glass-bg-strong: rgba(14, 15, 22, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-stroke: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 18px 46px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.42);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.62);
+  --radius: 16px;
+  --radius-sm: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   2. LIGHT THEME TOKENS ([data-theme="light"])
+      Crisp Gallery Paper + Slate + Deep Violet + Acid-Lime Accent
+   -------------------------------------------------------------------------- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Adaptive Kin-OS Tokens for Light Gallery Views */
+  --kin-page-bg: var(--kin-paper);
+  --kin-surface: rgba(255, 255, 255, 0.84);
+  --kin-surface-strong: rgba(255, 255, 255, 0.95);
+  --kin-surface-hover: rgba(243, 244, 248, 0.96);
+  --kin-border: rgba(15, 16, 24, 0.10);
+  --kin-border-strong: rgba(15, 16, 24, 0.20);
+  --kin-specular: rgba(255, 255, 255, 0.92);
+
+  --kin-text: #0c0d14;
+  --kin-text-muted: #44485d;
+  --kin-text-soft: #646982;
+
+  --kin-lavender-soft: rgba(109, 40, 217, 0.10);
+  --kin-lavender-glow: rgba(109, 40, 217, 0.22);
+  --kin-lime-soft: rgba(217, 255, 63, 0.30);
+
+  --kin-shadow-sm: 0 1px 3px rgba(12, 13, 20, 0.06);
+  --kin-shadow-md: 0 10px 28px rgba(12, 13, 20, 0.08);
+  --kin-shadow-lg: 0 22px 54px rgba(12, 13, 20, 0.13);
+
+  /* Legacy Platform Token Overrides — Gallery Paper + Deep Violet */
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-alt: #eceef5;
+  --surface-hover: #e5e8f2;
+  --text: #0c0d14;
+  --text-muted: #44485d;
+  --text-soft: #646982;
+  --border: rgba(15, 16, 24, 0.10);
+  --border-strong: rgba(15, 16, 24, 0.20);
+
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
+  --primary-soft: rgba(109, 40, 217, 0.10);
+  --accent: #7c3aed;
+
+  --royal: #6d28d9;
+  --royal-deep: #5b21b6;
+  --royal-bright: #8b5cf6;
+
+  --success: #059669;
+  --success-bg: rgba(5, 150, 105, 0.11);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.10);
+  --warning: #d97706;
+  --warning-bg: rgba(217, 119, 6, 0.12);
+
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-stroke: rgba(15, 16, 24, 0.11);
+  --glass-shadow: 0 12px 34px rgba(12, 13, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+  --shadow-sm: 0 1px 3px rgba(12, 13, 20, 0.06);
+  --shadow-md: 0 8px 24px rgba(12, 13, 20, 0.08);
+  --shadow-lg: 0 20px 50px rgba(12, 13, 20, 0.13);
+}
+
+/* Re-anchor always-obsidian Kin-OS stages so dark glass stays crisp in Light theme */
+[data-theme="light"] .kin-act1,
+[data-theme="light"] .kin-act3,
+[data-theme="light"] .kin-os-frame,
+[data-theme="light"] .kin-cmd-dock,
+[data-theme="light"] .kin-island-bar {
+  --kin-surface: rgba(18, 19, 27, 0.78);
+  --kin-surface-strong: rgba(14, 15, 22, 0.90);
+  --kin-surface-hover: rgba(27, 29, 42, 0.88);
+  --kin-border: rgba(255, 255, 255, 0.12);
+  --kin-border-strong: rgba(255, 255, 255, 0.22);
+  --kin-specular: rgba(255, 255, 255, 0.09);
+  --kin-text: #f3f4f8;
+  --kin-text-muted: #b4b7cc;
+  --kin-text-soft: #8488a3;
+  --kin-lavender-soft: rgba(167, 139, 250, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   3. REFINED BASE TYPOGRAPHY & SUBTLE AMBIENT OBSIDIAN GLOW
+   -------------------------------------------------------------------------- */
+html {
+  background-color: var(--bg);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body,
+[data-theme="dark"] body {
+  font-family: var(--kin-font-sans);
+  background-color: var(--kin-obsidian);
+  background-image:
+    radial-gradient(ellipse 68% 50% at 84% 8%, rgba(167, 139, 250, 0.10), transparent 62%),
+    radial-gradient(ellipse 58% 48% at 14% 88%, rgba(124, 58, 237, 0.08), transparent 60%),
+    radial-gradient(ellipse 42% 36% at 50% 42%, rgba(217, 255, 63, 0.024), transparent 65%);
+  color: var(--text);
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+[data-theme="light"] body {
+  background-color: var(--kin-paper);
+  background-image:
+    radial-gradient(ellipse 68% 52% at 86% 10%, rgba(109, 40, 217, 0.065), transparent 62%),
+    radial-gradient(ellipse 58% 48% at 12% 86%, rgba(167, 139, 250, 0.08), transparent 60%),
+    radial-gradient(ellipse 40% 34% at 48% 44%, rgba(217, 255, 63, 0.055), transparent 66%);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+code,
+pre,
+kbd,
+.kin-mono,
+[data-kin-mono] {
+  font-family: var(--kin-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.kin-latin {
+  font-family: var(--kin-font-latin);
+}
+
+/* Harmonized Ambient Backdrop (Hidden cleanly on full-bleed Kin-OS Home) */
+.ambient-bg {
+  transition: opacity 0.35s var(--kin-ease);
+}
+
+body.kin-home-active .ambient-bg {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.orb,
+[data-theme="dark"] .orb {
+  opacity: 0.22;
+  filter: blur(96px);
+}
+
+[data-theme="light"] .orb {
+  opacity: 0.28;
+}
+
+.orb-1 {
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.30), rgba(124, 58, 237, 0.04) 70%);
+}
+
+.orb-2 {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.24), rgba(167, 139, 250, 0.03) 70%);
+}
+
+.orb-3 {
+  background: radial-gradient(circle, rgba(217, 255, 63, 0.11), rgba(167, 139, 250, 0.02) 70%);
+}
+
+.ambient-grid,
+[data-theme="dark"] .ambient-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+}
+
+[data-theme="light"] .ambient-grid {
+  background-image:
+    linear-gradient(to right, rgba(109, 40, 217, 0.042) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(109, 40, 217, 0.042) 1px, transparent 1px);
+}
+
+.ambient-eq,
+[data-theme="dark"] .ambient-eq {
+  color: rgba(167, 139, 250, 0.048);
+}
+
+[data-theme="light"] .ambient-eq {
+  color: rgba(109, 40, 217, 0.052);
+}
+
+/* Text Selection & Accessible Keyboard Focus Ring */
+::selection {
+  background: rgba(167, 139, 250, 0.34);
+  color: #ffffff;
+}
+
+html[data-theme="light"]::selection,
+[data-theme="light"] ::selection {
+  background: rgba(109, 40, 217, 0.20);
+  color: #0c0d14;
+}
+
+:focus-visible {
+  outline: 2px solid var(--kin-lavender);
+  outline-offset: 2px;
+}
+
+[data-theme="light"] :focus-visible {
+  outline-color: var(--kin-lavender-deep);
+}
+
+/* --------------------------------------------------------------------------
+   4. CLEAN CUSTOM SCROLLBAR (Obsidian & Gallery Paper)
+   -------------------------------------------------------------------------- */
+html,
+body,
+.modal-body,
+.exam-sidebar,
+.katex-display,
+#kinCmdResults {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.30) transparent;
+}
+
+html[data-theme="light"],
+[data-theme="light"] body,
+[data-theme="light"] .modal-body,
+[data-theme="light"] .exam-sidebar,
+[data-theme="light"] .katex-display,
+[data-theme="light"] #kinCmdResults {
+  scrollbar-color: rgba(15, 16, 24, 0.22) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--kin-obsidian);
+}
+
+html[data-theme="light"]::-webkit-scrollbar-track,
+[data-theme="light"] ::-webkit-scrollbar-track {
+  background: var(--kin-paper);
+}
+
+.modal-body::-webkit-scrollbar-track,
+.exam-sidebar::-webkit-scrollbar-track,
+.katex-display::-webkit-scrollbar-track,
+#kinCmdResults::-webkit-scrollbar-track,
+[data-theme="light"] .modal-body::-webkit-scrollbar-track,
+[data-theme="light"] .exam-sidebar::-webkit-scrollbar-track,
+[data-theme="light"] .katex-display::-webkit-scrollbar-track,
+[data-theme="light"] #kinCmdResults::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.26);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.52);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: rgba(217, 255, 63, 0.72);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html[data-theme="light"]::-webkit-scrollbar-thumb,
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 16, 24, 0.20);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html[data-theme="light"]::-webkit-scrollbar-thumb:hover,
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(109, 40, 217, 0.48);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* --------------------------------------------------------------------------
+   5. KATEX LTR ISOLATION & OVERFLOW PROTECTION (RTL Arabic Safety)
+   -------------------------------------------------------------------------- */
+.katex {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 1.04em;
+  color: inherit;
+}
+
+.katex-display {
+  direction: ltr;
+  unicode-bidi: isolate;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.32rem 0.1rem;
+}
+
+.katex-display > .katex {
+  display: inline-block;
+  max-width: 100%;
+}

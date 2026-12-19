@@ -8,6 +8,9 @@ import { renderFigureHtml } from './diagrams.js';
 import { generateFreshQuestions } from './generator.js';
 import { initCasio991 } from './casio991.js';
 import { initVideoExplainer } from './videoExplainer.js';
+import { initIslandHeader } from './kin/islandHeader.js';
+import { computeKinTelemetry } from './kin/telemetry.js';
+import { renderKinHomeHtml, mountKinHome } from './kin/homeView.js';
 
 const CHAPTER_MAP = Object.fromEntries(CHAPTERS.map((c) => [c.num, c]));
 const SECTION_MAP = Object.fromEntries(SABR_BANK.sections.map((s) => [s.sec, s]));
@@ -233,8 +236,8 @@ const state = {
   timerInterval: null,
   reviewFilter: 'all',
 
-  history: loadJson(STORAGE_KEYS.history, []),
-  wrongIds: new Set(loadJson(STORAGE_KEYS.wrongIds, [])),
+  history: loadSafeHistory(),
+  wrongIds: loadSafeWrongIds(),
 
   calcDeg: true,
   calcAns: 0
@@ -248,6 +251,29 @@ function loadJson(key, fallback) {
   } catch {
     return fallback;
   }
+}
+
+function loadSafeHistory() {
+  const raw = loadJson(STORAGE_KEYS.history, []);
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((h) => h && typeof h === 'object' && Number.isFinite(Number(h.pct)))
+    .map((h) => ({
+      ...h,
+      pct: Math.max(0, Math.min(100, Math.round(Number(h.pct)))),
+      correct: Number.isFinite(Number(h.correct)) ? Number(h.correct) : 0,
+      total: Number.isFinite(Number(h.total)) ? Number(h.total) : 0,
+      timeTakenSeconds: Number.isFinite(Number(h.timeTakenSeconds)) ? Number(h.timeTakenSeconds) : 0,
+      title: typeof h.title === 'string' ? h.title : 'اختبار فيز 103',
+      grade: typeof h.grade === 'string' ? h.grade : '',
+      date: typeof h.date === 'string' ? h.date : ''
+    }));
+}
+
+function loadSafeWrongIds() {
+  const raw = loadJson(STORAGE_KEYS.wrongIds, []);
+  if (!Array.isArray(raw)) return new Set();
+  return new Set(raw.filter((id) => typeof id === 'string' && id.trim().length > 0));
 }
 
 function saveJson(key, value) {
@@ -268,10 +294,12 @@ function persistHistory() {
 
 // ================= FORMATTING & MATH =================
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function formatRichText(str) {
@@ -571,6 +599,49 @@ function submitExam(autoByTime = false) {
 
 // ================= RENDERERS =================
 const appRoot = document.getElementById('appRoot');
+let activeKinHome = null;
+let islandHeader = null;
+
+const TOTAL_REVIEW_SLIDES = Object.values(SABR_BANK.reviews || {}).reduce(
+  (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
+  0
+);
+
+function computePlatformStats() {
+  const totalAttempts = state.history.length;
+  const avgPct = totalAttempts
+    ? Math.round(state.history.reduce((sum, h) => sum + h.pct, 0) / totalAttempts)
+    : 0;
+  const wrongCount = [...state.wrongIds].filter((id) => QUESTION_BY_ID.has(id)).length;
+  return {
+    examsCount: ALL_EXAMS.length,
+    sabrCount: SABR_BANK.questions.length,
+    sectionsCount: SABR_BANK.sections.length,
+    reviewSlidesCount: TOTAL_REVIEW_SLIDES,
+    detailedCount: QUESTION_BY_ID.size,
+    totalPool: UNIFIED_POOL.length,
+    manimCount: 26,
+    wrongCount,
+    totalAttempts,
+    avgPct
+  };
+}
+
+function unmountKinHome() {
+  if (activeKinHome) {
+    try {
+      activeKinHome.destroy();
+    } catch (err) {
+      console.error('[KinHome] destroy error:', err);
+    }
+    activeKinHome = null;
+  }
+}
+
+function launchQuickFinal() {
+  const ex = ALL_EXAMS.find((e) => e.id === 'final-47-2') || ALL_EXAMS[0];
+  if (ex) startExamSession({ ...ex, mode: 'exam' });
+}
 
 function syncHeaderNav() {
   const inSubView = state.view !== 'dashboard';
@@ -590,7 +661,14 @@ function syncHeaderNav() {
 }
 
 function render() {
+  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const isKinHome = state.view === 'dashboard' && state.mainSection === 'home';
+
+  unmountKinHome();
+  document.body.classList.toggle('kin-home-active', isKinHome);
   syncHeaderNav();
+  islandHeader?.syncState(state.view, state.mainSection, currentTheme);
+
   if (state.view === 'dashboard') {
     renderDashboard();
   } else if (state.view === 'exam') {
@@ -619,216 +697,54 @@ function renderDashboard() {
   const finalCount = ALL_EXAMS.filter((e) => e.category === 'final').length;
 
   if (state.mainSection === 'home') {
-    appRoot.innerHTML = `
-      <!-- 1. Open Editorial Royal-Blue Hero (Reference Inspired) -->
-      <section class="editorial-hero">
-        <div class="editorial-hero-content">
-          <div class="editorial-kicker">
-            <span class="kicker-dot"></span>
-            <span>منصة اختبارات كلية الهندسة · جامعة الملك سعود</span>
-          </div>
-          <h2 class="editorial-title">
-            منصة اختبارات فيز 103
-            <span>منصتك الرقمية الشاملة</span>
-            <span>للتفوق في الفيزياء</span>
-          </h2>
-          <p class="editorial-desc">
-            انطلق في رحلة تدريبية متكاملة تجمع <strong>جميع الاختبارات السابقة (1435–1447 هـ)</strong> بالصور الأصلية، و<strong>بنك سبر</strong> المرتب على شرائح <strong>المنسّق أبو الريش</strong>، مع محرك ذكي يولّد أسئلة جديدة برسومات هندسية وآلة حاسبة <strong>كاسيو fx-991EX</strong>.
-          </p>
-          <div class="editorial-cta-row">
-            <button class="btn btn-royal-lg" id="heroGoStudioBtn" type="button">
-              <span>✨</span>
-              <span>اصنع محاكيك الآن</span>
-            </button>
-            <button class="btn btn-frosted-lg" id="heroGoExamsBtn" type="button">
-              <span>🗂️</span>
-              <span>تصفح الاختبارات (${ALL_EXAMS.length})</span>
-            </button>
-          </div>
-          <div class="editorial-metrics">
-            <div class="emetric">
-              <strong>${ALL_EXAMS.length}</strong>
-              <span>اختباراً سابقاً</span>
-            </div>
-            <span class="emetric-sep"></span>
-            <div class="emetric">
-              <strong>${UNIFIED_POOL.length}</strong>
-              <span>سؤالاً أصلياً</span>
-            </div>
-            <span class="emetric-sep"></span>
-            <div class="emetric">
-              <strong>${SABR_BANK.sections.length}</strong>
-              <span>سكشن أبو الريش</span>
-            </div>
-            <span class="emetric-sep"></span>
-            <div class="emetric">
-              <strong>${totalAttempts ? avgPct + '%' : '100%'}</strong>
-              <span>${totalAttempts ? `متوسطك (${totalAttempts})` : 'جاهزية تفاعلية'}</span>
-            </div>
-          </div>
-        </div>
+    const stats = computePlatformStats();
+    const telemetryData = computeKinTelemetry({
+      history: state.history,
+      wrongIds: state.wrongIds,
+      sabrQuestions: SABR_BANK.questions,
+      allExams: ALL_EXAMS,
+      chapters: CHAPTERS
+    });
 
-        <div class="editorial-hero-visual">
-          <div class="einstein-blob-stage">
-            <div class="blob-orbit-ring" aria-hidden="true"></div>
-            <div class="einstein-blob-mask">
-              <img src="assets/einstein-hero.png" alt="Albert Einstein" />
-            </div>
-            <div class="blob-float-chip chip-top" dir="ltr">
-              <span class="chip-dot"></span>
-              <span>PHYS 103 · E = mc²</span>
-            </div>
-            <div class="blob-float-chip chip-bottom">
-              <span>⚡ محاكي ذكي + كاسيو 991</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Signature Top-Accented Frosted Glass Showcase Card with Angled Simulator Mockup -->
-      <section class="glass-showcase-card" aria-label="تجربة المحاكاة التفاعلية">
-        <div class="showcase-text-col">
-          <h3 class="showcase-title">جرّب محاكي فيز 103 التفاعلي الجديد الآن</h3>
-          <p class="showcase-sub">
-            تجربة اختبار احترافية تحاكي القاعة الحقيقية: مؤقّت دقيق، ورقة قوانين أبو الريش، رسومات ديناميكية، وآلة حاسبة كاسيو fx-991EX مدمجة في متناول يدك.
-          </p>
-
-          <div class="showcase-pills">
-            <span class="check-pill">
-              <span class="check-circle">✓</span>
-              <span>تجربة أكثر احترافية</span>
-            </span>
-            <span class="check-pill">
-              <span class="check-circle">✓</span>
-              <span>شروحات فورية ورسومات هندسية</span>
-            </span>
-            <span class="check-pill">
-              <span class="check-circle">✓</span>
-              <span>آلة حاسبة كاسيو fx-991EX</span>
-            </span>
-          </div>
-
-          <div class="showcase-actions">
-            <button class="btn btn-navy-lg" id="heroQuickSimBtn" type="button">
-              <span>🚀</span>
-              <span>ابدأ محاكاة نهائي 47-2</span>
-            </button>
-            <button class="btn btn-outline-glass-lg" id="heroOpenCasioBtn" type="button">
-              <span>🧮</span>
-              <span>تجربة كاسيو fx-991EX</span>
-            </button>
-            <button class="btn btn-outline-glass-lg" id="heroGoSabrBtn" type="button">
-              <span>📘</span>
-              <span>تصفح سبر</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="showcase-mockup-col" aria-hidden="true">
-          <div class="phone-mockup">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-              <div class="phone-mini-head">
-                <img src="assets/einstein-hero.png" alt="" />
-                <div>
-                  <div class="pm-title">منصة فيز 103</div>
-                  <div class="pm-sub" dir="ltr">PHYS 103 · KSU</div>
-                </div>
-              </div>
-              <div class="pm-welcome-pill">✨ مرحباً بك يا مهندس</div>
-              <div class="pm-question-preview" dir="ltr">
-                <div class="pm-q-badge">CH4 · Projectile</div>
-                <svg viewBox="0 0 180 76" width="100%" height="72">
-                  <line x1="12" y1="64" x2="168" y2="64" stroke="#64748b" stroke-width="1.6"/>
-                  <path d="M 22 64 Q 90 4 156 64" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="4,3"/>
-                  <circle cx="22" cy="64" r="3.5" fill="#1d4ed8"/>
-                  <line x1="22" y1="64" x2="54" y2="38" stroke="#ef4444" stroke-width="2.2"/>
-                  <text x="58" y="34" font-size="9" font-weight="700" fill="#ef4444">v₀ = 25 m/s</text>
-                  <text x="72" y="20" font-size="8.5" font-weight="700" fill="#2563eb">H_max</text>
-                </svg>
-              </div>
-              <div class="pm-opt-row active"><span>A</span><span>20.4 m</span></div>
-              <div class="pm-opt-row"><span>B</span><span>15.9 m</span></div>
-              <div class="pm-opt-row"><span>C</span><span>31.8 m</span></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Centered Royal-Blue Underlined Heading + 4 Frosted Glass Hub Cards -->
-      <section class="home-hub-section" aria-label="أقسام المنصة">
-        <div class="section-center-head">
-          <h2>أقسام المنصة</h2>
-          <div class="section-underline"></div>
-          <p>كل ما تحتاجه للاستعداد للاختبارات النصفية والنهائية في مقرر فيز 103، منظّماً بدقة وفق ترتيب المنسّق أبو الريش.</p>
-        </div>
-
-        <div class="home-hub-grid">
-          <button class="hub-card" data-hub-go="exams" type="button">
-            <div class="hub-card-top">
-              <span class="hub-sq-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="16" y1="13" x2="8" y2="13"/>
-                  <line x1="16" y1="17" x2="8" y2="17"/>
-                </svg>
-              </span>
-              <span class="badge badge-mid1">${ALL_EXAMS.length} اختبار</span>
-            </div>
-            <h3>الاختبارات السابقة</h3>
-            <p>أرشيف النصفية والنهائية (1435–1447 هـ) بالصور الأصلية المقصوصة والشرح التفصيلي لكل مسألة.</p>
-            <span class="hub-link">افتح الأرشيف ←</span>
-          </button>
-
-          <button class="hub-card" data-hub-go="sabr" type="button">
-            <div class="hub-card-top">
-              <span class="hub-sq-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
-                  <line x1="9" y1="7" x2="16" y2="7"/>
-                  <line x1="9" y1="11" x2="14" y2="11"/>
-                </svg>
-              </span>
-              <span class="badge badge-chapter">${SABR_BANK.questions.length} سؤال</span>
-            </div>
-            <h3>سبر حسب الشابتر والسكشن</h3>
-            <p>منهجية منظمة تطابق شرائح أبو الريش (CH1–CH10) مع شرائح المراجعة والحلول النموذجية.</p>
-            <span class="hub-link">تصفح السكاشن ←</span>
-          </button>
-
-          <button class="hub-card hub-card-featured" data-hub-go="studio" type="button">
-            <div class="hub-card-top">
-              <span class="hub-sq-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
-                </svg>
-              </span>
-              <span class="badge badge-generated">توليد ذكي + رسومات</span>
-            </div>
-            <h3>اصنع محاكيك الخاص</h3>
-            <p>يولّد مسائل جديدة كلياً بأرقام وسيناريوهات متجددة مع رسومات هندسية ديناميكية وشروحات.</p>
-            <span class="hub-link">ابدأ التوليد ←</span>
-          </button>
-
-          <button class="hub-card" data-hub-go="history" type="button">
-            <div class="hub-card-top">
-              <span class="hub-sq-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                </svg>
-              </span>
-              <span class="badge ${wrongCount > 0 ? 'badge-final' : 'badge-score'}">${wrongCount > 0 ? `${wrongCount} خطأ` : `${totalAttempts} محاولة`}</span>
-            </div>
-            <h3>سجل أدائي والأخطاء</h3>
-            <p>النتائج أولويتنا: تابع تطور درجاتك وتقديرك وأعد التدرب على الأسئلة التي أخطأت فيها.</p>
-            <span class="hub-link">استعرض سجلي ←</span>
-          </button>
-        </div>
-      </section>
-    `;
+    appRoot.innerHTML = renderKinHomeHtml({ stats, telemetryData });
     bindDashboardEvents();
+
+    activeKinHome = mountKinHome(appRoot, {
+      islandHeader,
+      openFormulas: openFormulaModal,
+      openCalc: () => casioCalc?.open(),
+      navigate: (section) => navigatePlatform(section),
+      launchQuickFinal,
+      searchCtx: {
+        exams: ALL_EXAMS,
+        sections: SABR_BANK.sections,
+        chapters: CHAPTERS,
+        launchExam: (examId) => {
+          const ex = ALL_EXAMS.find((e) => e.id === examId);
+          if (ex) {
+            startExamSession({
+              id: ex.id,
+              title: ex.title,
+              category: ex.category,
+              durationMinutes: ex.durationMinutes,
+              note: ex.note,
+              questions: ex.questions,
+              mode: 'exam'
+            });
+          }
+        },
+        openSabrChapter: (chNum) => {
+          const num = Number(chNum);
+          if (Number.isInteger(num) && num >= 1 && num <= 10) {
+            state.sabrChapter = num;
+          }
+          navigatePlatform('sabr');
+        },
+        navigate: (section) => navigatePlatform(section),
+        openCalc: () => casioCalc?.open(),
+        openFormulas: openFormulaModal
+      }
+    });
     return;
   }
 
@@ -1121,15 +1037,20 @@ function renderAbuAlReeshStudioSection() {
 function renderHistoryAndErrorsSection(wrongCount) {
   const historyHtml = state.history.length
     ? state.history.map((h) => {
-        const g = getKsuGrade(h.pct);
+        const pctVal = Number.isFinite(Number(h.pct)) ? Math.max(0, Math.min(100, Math.round(Number(h.pct)))) : 0;
+        const g = getKsuGrade(pctVal);
+        const correctVal = Number.isFinite(Number(h.correct)) ? Number(h.correct) : 0;
+        const totalVal = Number.isFinite(Number(h.total)) ? Number(h.total) : 0;
+        const gradeText = escapeHtml(h.grade || g.grade);
+        const dateText = escapeHtml(h.date || '');
         return `
           <div class="history-item">
             <div>
               <div class="history-item-title">${escapeHtml(h.title)}</div>
-              <div class="history-item-meta">${h.mode === 'exam' ? 'محاكاة' : 'تدريب'} · ${h.correct}/${h.total} · ${formatTime(h.timeTakenSeconds)} · ${h.date}</div>
+              <div class="history-item-meta">${h.mode === 'exam' ? 'محاكاة' : 'تدريب'} · ${correctVal}/${totalVal} · ${formatTime(h.timeTakenSeconds)} · ${dateText}</div>
             </div>
             <div class="history-score" style="background: color-mix(in srgb, ${g.color} 15%, transparent); color: ${g.color};">
-              ${h.pct}% (${h.grade})
+              ${pctVal}% (${gradeText})
             </div>
           </div>
         `;
@@ -1195,10 +1116,7 @@ function bindDashboardEvents() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  document.getElementById('heroQuickSimBtn')?.addEventListener('click', () => {
-    const ex = ALL_EXAMS.find((e) => e.id === 'final-47-2') || ALL_EXAMS[0];
-    if (ex) startExamSession({ ...ex, mode: 'exam' });
-  });
+  document.getElementById('heroQuickSimBtn')?.addEventListener('click', launchQuickFinal);
 
   document.getElementById('heroOpenCasioBtn')?.addEventListener('click', () => {
     casioCalc?.open();
@@ -1858,10 +1776,12 @@ function renderFormulaSheet(query = '') {
   renderMath(formulaModalBody);
 }
 
-document.getElementById('openFormulasBtn').addEventListener('click', () => {
+function openFormulaModal() {
   formulaModal.classList.remove('hidden');
   renderFormulaSheet(formulaSearchInput.value);
-});
+}
+
+document.getElementById('openFormulasBtn').addEventListener('click', openFormulaModal);
 document.getElementById('closeFormulaModal').addEventListener('click', () => {
   formulaModal.classList.add('hidden');
 });
@@ -1909,13 +1829,20 @@ confirmModal.addEventListener('click', (e) => {
 const themeToggleBtn = document.getElementById('themeToggleBtn');
 const themeIcon = document.getElementById('themeIcon');
 
+islandHeader = initIslandHeader({
+  stats: computePlatformStats(),
+  getSession: () => state.session
+});
+
 function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
-  saveJson(STORAGE_KEYS.theme, theme);
+  const safeTheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', safeTheme);
+  if (themeIcon) themeIcon.textContent = safeTheme === 'dark' ? '☀️' : '🌙';
+  saveJson(STORAGE_KEYS.theme, safeTheme);
+  islandHeader?.syncState(state.view, state.mainSection, safeTheme);
 }
 
-applyTheme(loadJson(STORAGE_KEYS.theme, 'light'));
+applyTheme(loadJson(STORAGE_KEYS.theme, 'dark'));
 
 themeToggleBtn.addEventListener('click', () => {
   const cur = document.documentElement.getAttribute('data-theme');
@@ -1946,8 +1873,12 @@ document.querySelectorAll('[data-hnav]').forEach((btn) => {
 
 // ================= KEYBOARD SHORTCUTS =================
 document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-  if (!formulaModal.classList.contains('hidden') || !calcModal.classList.contains('hidden') || !confirmModal.classList.contains('hidden') || !reviewSlidesModal.classList.contains('hidden')) {
+  const anyModalOpen = !formulaModal.classList.contains('hidden')
+    || !calcModal.classList.contains('hidden')
+    || !confirmModal.classList.contains('hidden')
+    || !reviewSlidesModal.classList.contains('hidden');
+
+  if (anyModalOpen) {
     if (e.key === 'Escape') {
       formulaModal.classList.add('hidden');
       calcModal.classList.add('hidden');
@@ -1956,6 +1887,7 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
   if (state.view !== 'exam' || !state.session || state.session.submitted) return;
 
   const s = state.session;

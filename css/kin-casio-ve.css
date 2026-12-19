@@ -1,0 +1,1150 @@
+/* ==========================================================================
+   KIN-OS LIVING REDESIGN — MODALS, CASIO fx-991EX & MANIM VISUAL EXPLAINER
+   Owner: Builder #18 (css/kin-casio-ve.css)
+   Harmonizes: Formula Sheet Modal, Review Slides Modal, Confirm Modal,
+   Floating Casio FAB, Authentic Casio fx-991EX CLASSWIZ, & Manim .ve-shell
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SHARED KIN-OS MODAL BACKDROP & OBSIDIAN GLASS SHEETS
+   -------------------------------------------------------------------------- */
+.modal-backdrop {
+  z-index: var(--kin-z-modal, 1000);
+  background: rgba(5, 6, 12, 0.72);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  padding: 1.15rem;
+  overscroll-behavior: contain;
+}
+
+.modal-backdrop:not(.hidden) {
+  animation: kinModalFade 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-theme="light"] .modal-backdrop {
+  background: rgba(10, 12, 22, 0.48);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+#confirmModal.modal-backdrop {
+  z-index: calc(var(--kin-z-modal, 1000) + 20);
+}
+
+.modal-sheet {
+  position: relative;
+  background: linear-gradient(180deg, rgba(16, 17, 26, 0.94) 0%, rgba(10, 11, 18, 0.96) 100%);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  border-radius: 22px;
+  color: var(--text, #f5f3ff);
+  box-shadow:
+    0 30px 84px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(167, 139, 250, 0.1),
+    0 0 48px rgba(167, 139, 250, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: kinModalLift 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0 16% auto 16%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(167, 139, 250, 0.65) 35%,
+    rgba(217, 255, 63, 0.48) 65%,
+    transparent
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-theme="light"] .modal-sheet {
+  background: linear-gradient(180deg, rgba(250, 251, 255, 0.95) 0%, rgba(243, 244, 248, 0.97) 100%);
+  border-color: rgba(124, 58, 237, 0.26);
+  color: var(--text, #0f172a);
+  box-shadow:
+    0 26px 72px rgba(15, 23, 42, 0.2),
+    0 0 0 1px rgba(167, 139, 250, 0.16),
+    0 0 40px rgba(167, 139, 250, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.modal-header {
+  padding: 1.05rem 1.35rem;
+  background: linear-gradient(
+    180deg,
+    rgba(167, 139, 250, 0.07) 0%,
+    rgba(167, 139, 250, 0.01) 100%
+  );
+  border-bottom: 1px solid rgba(167, 139, 250, 0.18);
+}
+
+[data-theme="light"] .modal-header {
+  background: linear-gradient(
+    180deg,
+    rgba(167, 139, 250, 0.09) 0%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+  border-bottom-color: rgba(124, 58, 237, 0.14);
+}
+
+.modal-header h2 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.modal-sub {
+  margin-top: 0.22rem;
+  font-size: 0.81rem;
+  color: rgba(203, 213, 225, 0.78);
+}
+
+[data-theme="light"] .modal-sub {
+  color: #475569;
+}
+
+.modal-header .btn-icon-only {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(167, 139, 250, 0.26);
+  color: #e2e8f0;
+  flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.modal-header .btn-icon-only:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+  transform: scale(1.04);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.22);
+}
+
+.modal-header .btn-icon-only:focus-visible {
+  outline: 2px solid var(--kin-lime, #d9ff3f);
+  outline-offset: 2px;
+}
+
+[data-theme="light"] .modal-header .btn-icon-only {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(124, 58, 237, 0.22);
+  color: #1e293b;
+}
+
+[data-theme="light"] .modal-header .btn-icon-only:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(220, 38, 38, 0.5);
+  color: #b91c1c;
+}
+
+.modal-body {
+  padding: 1.2rem 1.35rem;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.35) transparent;
+}
+
+.modal-body::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.32);
+  border-radius: 999px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   2. FORMULA SHEET MODAL (#formulaModal)
+   -------------------------------------------------------------------------- */
+#formulaModal .modal-toolbar {
+  padding: 0.85rem 1.35rem;
+  background: rgba(9, 10, 17, 0.72);
+  border-bottom: 1px solid rgba(167, 139, 250, 0.16);
+  gap: 0.7rem;
+}
+
+[data-theme="light"] #formulaModal .modal-toolbar {
+  background: rgba(238, 240, 248, 0.78);
+  border-bottom-color: rgba(124, 58, 237, 0.14);
+}
+
+#formulaModal .input-search {
+  background: rgba(18, 20, 32, 0.88);
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  border-radius: 11px;
+  padding: 0.54rem 0.9rem;
+  color: #f8fafc;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+#formulaModal .input-search::placeholder {
+  color: rgba(148, 163, 184, 0.72);
+}
+
+#formulaModal .input-search:focus {
+  outline: none;
+  border-color: var(--kin-lavender, #a78bfa);
+  background: rgba(20, 22, 36, 0.96);
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2), 0 0 18px rgba(167, 139, 250, 0.12);
+}
+
+[data-theme="light"] #formulaModal .input-search {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(124, 58, 237, 0.22);
+  color: #0f172a;
+}
+
+[data-theme="light"] #formulaModal .input-search:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+}
+
+#formulaModal .formula-const-pill {
+  padding: 0.4rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(217, 255, 63, 0.09);
+  border: 1px solid rgba(217, 255, 63, 0.34);
+  color: var(--kin-lime, #d9ff3f);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 1px 0 rgba(217, 255, 63, 0.14);
+}
+
+[data-theme="light"] #formulaModal .formula-const-pill {
+  background: rgba(124, 58, 237, 0.09);
+  border-color: rgba(124, 58, 237, 0.28);
+  color: #5b21b6;
+  box-shadow: none;
+}
+
+.formula-ch-card {
+  background: rgba(17, 19, 30, 0.76);
+  border: 1px solid rgba(167, 139, 250, 0.18);
+  border-radius: 15px;
+  padding: 1.05rem 1.15rem;
+  margin-bottom: 0.95rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.formula-ch-card:hover {
+  border-color: rgba(167, 139, 250, 0.36);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .formula-ch-card {
+  background: rgba(255, 255, 255, 0.84);
+  border-color: rgba(124, 58, 237, 0.16);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="light"] .formula-ch-card:hover {
+  border-color: rgba(124, 58, 237, 0.34);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+}
+
+.formula-ch-head {
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.12);
+}
+
+.formula-ch-head h4 {
+  color: #f5f3ff;
+  font-size: 0.99rem;
+}
+
+[data-theme="light"] .formula-ch-head h4 {
+  color: #0f172a;
+}
+
+.formula-ch-head .badge-chapter {
+  background: rgba(167, 139, 250, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  color: #ddd6fe;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.56rem;
+  border-radius: 999px;
+}
+
+[data-theme="light"] .formula-ch-head .badge-chapter {
+  background: rgba(124, 58, 237, 0.1);
+  border-color: rgba(124, 58, 237, 0.25);
+  color: #6d28d9;
+}
+
+.formula-row {
+  background: rgba(10, 11, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  padding: 0.62rem 0.85rem;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.formula-row:hover {
+  background: rgba(16, 18, 30, 0.92);
+  border-color: rgba(217, 255, 63, 0.34);
+  box-shadow: 0 0 18px rgba(167, 139, 250, 0.1);
+}
+
+[data-theme="light"] .formula-row {
+  background: rgba(248, 249, 253, 0.92);
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+[data-theme="light"] .formula-row:hover {
+  background: #ffffff;
+  border-color: rgba(124, 58, 237, 0.38);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.08);
+}
+
+.formula-row-label {
+  color: #c4b5fd;
+  font-size: 0.79rem;
+  font-weight: 700;
+  margin-bottom: 0.22rem;
+}
+
+[data-theme="light"] .formula-row-label {
+  color: #5b21b6;
+}
+
+.formula-row-eq {
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: #f8fafc;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.32) transparent;
+}
+
+[data-theme="light"] .formula-row-eq {
+  color: #0f172a;
+}
+
+/* --------------------------------------------------------------------------
+   3. REVIEW SLIDES MODAL (#reviewSlidesModal)
+   -------------------------------------------------------------------------- */
+#reviewSlidesModal .modal-sheet {
+  max-width: 900px;
+}
+
+#reviewSlidesBody {
+  background: rgba(8, 9, 15, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+[data-theme="light"] #reviewSlidesBody {
+  background: rgba(238, 240, 248, 0.55);
+}
+
+.review-slide-img {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1.5px solid rgba(167, 139, 250, 0.28);
+  margin-bottom: 0;
+  background: #ffffff;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.review-slide-img:hover {
+  border-color: rgba(217, 255, 63, 0.42);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.52),
+    0 0 24px rgba(167, 139, 250, 0.14);
+}
+
+[data-theme="light"] .review-slide-img {
+  border-color: rgba(124, 58, 237, 0.22);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+}
+
+/* --------------------------------------------------------------------------
+   4. CONFIRM MODAL (#confirmModal)
+   -------------------------------------------------------------------------- */
+#confirmModal .modal-sheet.modal-sm {
+  max-width: 450px;
+  border-color: rgba(167, 139, 250, 0.32);
+}
+
+#confirmModal #confirmBody {
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: rgba(226, 232, 240, 0.92);
+}
+
+[data-theme="light"] #confirmModal #confirmBody {
+  color: #334155;
+}
+
+#confirmModal .modal-footer {
+  padding: 0.95rem 1.35rem;
+  background: rgba(9, 10, 17, 0.64);
+  border-top: 1px solid rgba(167, 139, 250, 0.16);
+  gap: 0.65rem;
+}
+
+[data-theme="light"] #confirmModal .modal-footer {
+  background: rgba(238, 240, 248, 0.72);
+  border-top-color: rgba(124, 58, 237, 0.14);
+}
+
+#confirmCancelBtn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  border-radius: 11px;
+  padding: 0.56rem 1.1rem;
+}
+
+#confirmCancelBtn:hover {
+  background: rgba(167, 139, 250, 0.14);
+  border-color: rgba(167, 139, 250, 0.42);
+  color: #f8fafc;
+}
+
+[data-theme="light"] #confirmCancelBtn {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #334155;
+}
+
+[data-theme="light"] #confirmCancelBtn:hover {
+  background: rgba(124, 58, 237, 0.08);
+  border-color: rgba(124, 58, 237, 0.3);
+  color: #1e293b;
+}
+
+#confirmOkBtn {
+  background: var(--kin-lime, #d9ff3f);
+  color: var(--kin-lime-ink, #090a0f);
+  border: 1px solid rgba(217, 255, 63, 0.85);
+  border-radius: 11px;
+  font-weight: 900;
+  padding: 0.56rem 1.25rem;
+  box-shadow: 0 0 22px rgba(217, 255, 63, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+#confirmOkBtn:hover:not(:disabled) {
+  background: var(--kin-lime-hover, #e5ff6b);
+  color: #07070b;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 26px rgba(217, 255, 63, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+#confirmOkBtn:focus-visible,
+#confirmCancelBtn:focus-visible {
+  outline: 2px solid var(--kin-lavender, #a78bfa);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   5. FLOATING CASIO fx-991EX OBSIDIAN GLASS PILL FAB (.floating-casio-fab)
+   -------------------------------------------------------------------------- */
+.floating-casio-fab {
+  z-index: var(--kin-z-fab, 90);
+  gap: 0.56rem;
+  padding: 0.62rem 0.72rem 0.62rem 0.88rem;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 139, 250, 0.34);
+  background: linear-gradient(145deg, rgba(16, 17, 26, 0.9), rgba(9, 10, 16, 0.94));
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  color: #f5f3ff;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.54),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 0 24px rgba(167, 139, 250, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.22s ease,
+    background 0.2s ease;
+}
+
+.floating-casio-fab svg {
+  width: 20px;
+  height: 20px;
+  color: #e9e5ff;
+  filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.35));
+  transition: color 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+}
+
+.floating-casio-fab .fab-tag {
+  padding: 0.16rem 0.54rem;
+  border-radius: 999px;
+  background: rgba(217, 255, 63, 0.13);
+  border: 1px solid rgba(217, 255, 63, 0.42);
+  color: var(--kin-lime, #d9ff3f);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 12px rgba(217, 255, 63, 0.38);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.floating-casio-fab .fab-ring {
+  inset: -4px;
+  border: 1.5px solid rgba(217, 255, 63, 0.42);
+  animation: kinFabPulse 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.floating-casio-fab:hover {
+  transform: translateY(-3px) scale(1.03);
+  border-color: rgba(217, 255, 63, 0.58);
+  background: linear-gradient(145deg, rgba(20, 21, 33, 0.95), rgba(10, 11, 19, 0.97));
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(217, 255, 63, 0.22),
+    0 0 22px rgba(167, 139, 250, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.floating-casio-fab:hover svg {
+  color: var(--kin-lime, #d9ff3f);
+  filter: drop-shadow(0 0 8px rgba(217, 255, 63, 0.55));
+}
+
+.floating-casio-fab:hover .fab-tag {
+  background: var(--kin-lime, #d9ff3f);
+  border-color: var(--kin-lime, #d9ff3f);
+  color: var(--kin-lime-ink, #090a0f);
+  text-shadow: none;
+  box-shadow: 0 0 16px rgba(217, 255, 63, 0.42);
+}
+
+.floating-casio-fab:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.floating-casio-fab:focus-visible {
+  outline: 2px solid var(--kin-lime, #d9ff3f);
+  outline-offset: 3px;
+}
+
+/* Keep crisp obsidian glass contrast over Light / Gallery-White paper too */
+[data-theme="light"] .floating-casio-fab {
+  border-color: rgba(124, 58, 237, 0.36);
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+@keyframes kinFabPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.62;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. AUTHENTIC CASIO fx-991EX CLASSWIZ MODAL (#calcModal, .c991-*)
+   Preserves authentic carbon-fiber weave, solar cell, sage-silver LCD,
+   silver replay ring, off-white numpad, & cobalt DEL/AC 100% intact.
+   Elevates backdrop, obsidian-lavender halo, drawer, and active glow states.
+   -------------------------------------------------------------------------- */
+#calcModal.modal-backdrop {
+  padding: 0.75rem;
+  background: rgba(5, 6, 12, 0.74);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+}
+
+.c991-shell {
+  /* Constrain cleanly on short desktop/tablet/landscape viewports (e.g. 667px height) */
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.34) transparent;
+  /* Preserve authentic carbon-fiber dark metallic weave 100% sharp */
+  background-color: #1a1f29;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(167, 139, 250, 0.13), transparent 52%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.1), transparent 44%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 2px, transparent 2px, transparent 6px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.24) 0px, rgba(0, 0, 0, 0.24) 2px, transparent 2px, transparent 6px);
+  border: 1.5px solid rgba(167, 139, 250, 0.28);
+  box-shadow:
+    0 34px 88px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 48px rgba(167, 139, 250, 0.14),
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -4px 14px rgba(0, 0, 0, 0.58);
+  animation: kinModalLift 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.c991-shell::-webkit-scrollbar {
+  width: 6px;
+}
+
+.c991-shell::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.c991-shell::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.32);
+  border-radius: 999px;
+}
+
+.c991-shell.shift-active {
+  border-color: rgba(217, 255, 63, 0.46);
+  box-shadow:
+    0 34px 88px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(217, 255, 63, 0.18),
+    0 0 42px rgba(217, 255, 63, 0.14),
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -4px 14px rgba(0, 0, 0, 0.58);
+}
+
+.c991-shell.alpha-active {
+  border-color: rgba(244, 114, 182, 0.45);
+  box-shadow:
+    0 34px 88px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(244, 114, 182, 0.16),
+    0 0 42px rgba(167, 139, 250, 0.2),
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -4px 14px rgba(0, 0, 0, 0.58);
+}
+
+.c991-close-btn {
+  border-color: rgba(167, 139, 250, 0.3);
+  background: rgba(12, 14, 24, 0.72);
+  color: #e2e8f0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.c991-close-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #f87171;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.4);
+}
+
+.c991-lcd-frame {
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(167, 139, 250, 0.2),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: box-shadow 0.18s ease;
+}
+
+.c991-lcd-frame:focus-within {
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.88),
+    0 0 0 1.5px rgba(217, 255, 63, 0.42),
+    0 0 20px rgba(167, 139, 250, 0.18);
+}
+
+/* Software PHYS 103 Constants Drawer harmonized with Obsidian + Lavender + Lime */
+.c991-const-drawer {
+  background: rgba(10, 11, 19, 0.86);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.c991-chip {
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  background: rgba(24, 27, 42, 0.92);
+  color: #ddd6fe;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.c991-chip:hover {
+  background: rgba(217, 255, 63, 0.16);
+  border-color: rgba(217, 255, 63, 0.62);
+  color: var(--kin-lime, #d9ff3f);
+  box-shadow: 0 0 12px rgba(217, 255, 63, 0.2);
+}
+
+/* Subtle tactile rim polish on hardware function & control pills */
+.c991-fn:hover {
+  border-color: rgba(167, 139, 250, 0.5);
+  box-shadow: 0 2px 0 #0b0f17, 0 0 10px rgba(167, 139, 250, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.c991-pill:focus-visible,
+.c991-fn:focus-visible,
+.c991-num:focus-visible,
+.c991-op:focus-visible,
+.c991-del:focus-visible,
+.c991-ac:focus-visible,
+.c991-eq:focus-visible,
+.c991-dpad:focus-visible,
+.c991-close-btn:focus-visible {
+  outline: 2px solid var(--kin-lime, #d9ff3f);
+  outline-offset: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   7. MANIM VISUAL EXPLAINER LAUNCH BUTTON & MIDNIGHT BLUEPRINT MODAL (.ve-*)
+   Preserves Manim's iconic midnight blueprint grid 100% sharp & intact while
+   elevating shell aura, lavender borders, and acid-lime active playback states.
+   -------------------------------------------------------------------------- */
+.btn-video-explainer {
+  background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 55%, #7c3aed 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(167, 139, 250, 0.52);
+  box-shadow:
+    0 6px 20px rgba(109, 40, 217, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.16s ease;
+}
+
+.btn-video-explainer:hover {
+  filter: brightness(1.09);
+  border-color: rgba(217, 255, 63, 0.58);
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 26px rgba(124, 58, 237, 0.44),
+    0 0 18px rgba(217, 255, 63, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+#videoExplainerModal.modal-backdrop {
+  background: rgba(5, 6, 12, 0.78);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+.ve-shell {
+  position: relative;
+  width: min(1080px, 96vw);
+  max-height: 92vh;
+  border-radius: 22px;
+  /* Authentic Midnight Blueprint Grid — 100% intact & razor sharp */
+  background-color: #0d1527;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(167, 139, 250, 0.08), transparent 45%),
+    linear-gradient(to right, rgba(167, 139, 250, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  border: 1.5px solid rgba(167, 139, 250, 0.28);
+  box-shadow:
+    0 36px 96px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(167, 139, 250, 0.14),
+    0 0 58px rgba(167, 139, 250, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: kinModalLift 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ve-header {
+  background: rgba(9, 13, 25, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(167, 139, 250, 0.22);
+}
+
+.ve-sec-pill {
+  border: 1.5px solid rgba(217, 255, 63, 0.56);
+  background: rgba(217, 255, 63, 0.12);
+  color: var(--kin-lime, #d9ff3f);
+  box-shadow: 0 0 14px rgba(217, 255, 63, 0.14);
+}
+
+.ve-title-en {
+  color: #e9e5ff;
+}
+
+.ve-title-ar {
+  color: #c4b5fd;
+}
+
+.ve-peek-btn {
+  border: 1px solid rgba(167, 139, 250, 0.36);
+  background: rgba(167, 139, 250, 0.12);
+  color: #e9d5ff;
+}
+
+.ve-peek-btn:hover {
+  background: rgba(167, 139, 250, 0.24);
+  border-color: var(--kin-lavender, #a78bfa);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(167, 139, 250, 0.22);
+}
+
+.ve-peek-btn.active {
+  background: rgba(217, 255, 63, 0.15);
+  border-color: rgba(217, 255, 63, 0.65);
+  color: var(--kin-lime, #d9ff3f);
+  box-shadow: 0 0 16px rgba(217, 255, 63, 0.2);
+}
+
+.ve-close-btn {
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ve-close-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #f87171;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+}
+
+/* Translucent Slide-Down Question Peek Strip */
+.ve-peek-drawer {
+  background: rgba(8, 12, 23, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom-color: rgba(167, 139, 250, 0.26);
+}
+
+.ve-peek-tag {
+  background: rgba(167, 139, 250, 0.15);
+  border: 1px solid rgba(167, 139, 250, 0.36);
+  color: #ddd6fe;
+}
+
+.ve-peek-text {
+  background: rgba(17, 24, 42, 0.72);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+}
+
+/* Main Blueprint Stage & Scrollbar */
+.ve-stage {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(167, 139, 250, 0.34) transparent;
+}
+
+.ve-stage::-webkit-scrollbar {
+  width: 7px;
+}
+
+.ve-stage::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.3);
+  border-radius: 999px;
+}
+
+/* Progressive Glowing Manim Step Cards */
+.ve-step-card {
+  background: rgba(15, 23, 44, 0.84);
+  border: 1.5px solid rgba(167, 139, 250, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.ve-step-card.visible:hover:not(.active) {
+  opacity: 0.96;
+  border-color: rgba(167, 139, 250, 0.42);
+  background: rgba(20, 30, 56, 0.92);
+}
+
+.ve-step-card.active {
+  opacity: 1;
+  border-color: rgba(217, 255, 63, 0.78);
+  background: linear-gradient(155deg, rgba(22, 31, 58, 0.97), rgba(15, 22, 43, 0.97));
+  box-shadow:
+    0 0 0 1px rgba(217, 255, 63, 0.24),
+    0 14px 34px rgba(0, 0, 0, 0.46),
+    0 0 26px rgba(167, 139, 250, 0.16);
+}
+
+.ve-step-card.ve-step-final.active {
+  border-color: #34d399;
+  background: linear-gradient(155deg, rgba(16, 40, 44, 0.95), rgba(14, 26, 44, 0.97));
+  box-shadow:
+    0 0 0 1px rgba(52, 211, 153, 0.36),
+    0 14px 34px rgba(16, 185, 129, 0.24),
+    0 0 24px rgba(217, 255, 63, 0.1);
+}
+
+.ve-step-badge {
+  color: var(--kin-lavender, #a78bfa);
+}
+
+.ve-step-card.active .ve-step-badge {
+  color: var(--kin-lime, #d9ff3f);
+  text-shadow: 0 0 12px rgba(217, 255, 63, 0.35);
+}
+
+.ve-step-card.ve-step-final.active .ve-step-badge {
+  color: #6ee7b7;
+  text-shadow: 0 0 12px rgba(52, 211, 153, 0.4);
+}
+
+.ve-step-title {
+  color: #e2e8f0;
+}
+
+/* Physics Simulation Canvas Frame */
+.ve-canvas-card {
+  background: radial-gradient(circle at 50% 35%, rgba(19, 32, 60, 0.96), rgba(8, 13, 26, 0.98));
+  border: 1.5px solid rgba(167, 139, 250, 0.28);
+  box-shadow:
+    inset 0 0 30px rgba(167, 139, 250, 0.09),
+    0 14px 34px rgba(0, 0, 0, 0.46);
+}
+
+/* Options Reveal Grid */
+.ve-options-panel {
+  background: rgba(11, 16, 32, 0.86);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.ve-options-label {
+  color: #c4b5fd;
+}
+
+.ve-opt {
+  background: rgba(20, 28, 49, 0.82);
+  border: 1.5px solid rgba(167, 139, 250, 0.18);
+  color: #e2e8f0;
+}
+
+.ve-opt-let {
+  color: #c4b5fd;
+}
+
+.ve-opt-correct {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(217, 255, 63, 0.1));
+  border-color: #34d399;
+  color: #ecfdf5;
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(217, 255, 63, 0.22);
+}
+
+.ve-opt-correct .ve-opt-let {
+  color: #6ee7b7;
+}
+
+.ve-opt-check {
+  color: var(--kin-lime, #d9ff3f);
+  text-shadow: 0 0 10px rgba(217, 255, 63, 0.45);
+}
+
+/* Arabic Step Subtitle Bar */
+.ve-caption-bar {
+  background: rgba(9, 13, 25, 0.94);
+  border-top: 1px solid rgba(167, 139, 250, 0.24);
+}
+
+.ve-caption-badge {
+  background: rgba(167, 139, 250, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.44);
+  color: #e9d5ff;
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.14);
+}
+
+.ve-caption-text {
+  color: #f8fafc;
+}
+
+/* Playback Controls Footer */
+.ve-controls {
+  background: rgba(7, 9, 18, 0.96);
+  border-top: 1px solid rgba(167, 139, 250, 0.18);
+}
+
+.ve-btn {
+  border: 1px solid rgba(167, 139, 250, 0.26);
+  background: rgba(20, 24, 42, 0.86);
+  color: #e9e5ff;
+  border-radius: 10px;
+}
+
+.ve-btn:hover:not(:disabled) {
+  border-color: var(--kin-lavender, #a78bfa);
+  color: #ffffff;
+  background: rgba(167, 139, 250, 0.22);
+  box-shadow: 0 0 16px rgba(167, 139, 250, 0.2);
+}
+
+.ve-btn-play {
+  background: var(--kin-lime, #d9ff3f);
+  border-color: rgba(217, 255, 63, 0.85);
+  color: var(--kin-lime-ink, #090a0f);
+  font-weight: 900;
+  box-shadow: 0 0 20px rgba(217, 255, 63, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.ve-btn-play:hover:not(:disabled) {
+  background: var(--kin-lime-hover, #e5ff6b);
+  border-color: var(--kin-lime-hover, #e5ff6b);
+  color: #07070b;
+  box-shadow: 0 0 26px rgba(217, 255, 63, 0.44);
+}
+
+.ve-btn:focus-visible,
+.ve-peek-btn:focus-visible,
+.ve-close-btn:focus-visible,
+.ve-dot:focus-visible {
+  outline: 2px solid var(--kin-lime, #d9ff3f);
+  outline-offset: 2px;
+}
+
+.ve-dot {
+  background: rgba(167, 139, 250, 0.22);
+}
+
+.ve-dot:hover {
+  background: rgba(167, 139, 250, 0.65);
+  transform: scaleY(1.25);
+}
+
+.ve-dot.done {
+  background: var(--kin-lavender, #a78bfa);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.35);
+}
+
+.ve-dot.active {
+  background: var(--kin-lime, #d9ff3f);
+  width: 44px;
+  box-shadow: 0 0 14px rgba(217, 255, 63, 0.52);
+}
+
+.ve-step-counter {
+  font-family: 'Cairo', 'JetBrains Mono', sans-serif;
+  color: #cbd5e1;
+}
+
+/* --------------------------------------------------------------------------
+   8. ENTRANCE KEYFRAMES, RESPONSIVE POLISH & REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@keyframes kinModalFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kinModalLift {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 960px) {
+  /* Hide floating Casio FAB on tablet & mobile where #openCalcBtn sits prominently in the Dynamic Island bar */
+  .floating-casio-fab {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop {
+    padding: 0.65rem;
+  }
+
+  .modal-sheet {
+    max-height: 92dvh;
+    border-radius: 18px;
+  }
+
+  .modal-header {
+    padding: 0.85rem 1rem;
+  }
+
+  .modal-header h2 {
+    font-size: 0.98rem;
+  }
+
+  #formulaModal .modal-toolbar {
+    padding: 0.7rem 1rem;
+  }
+
+  #formulaModal .modal-toolbar .input-search {
+    min-width: 100%;
+  }
+
+  .modal-body {
+    padding: 0.9rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .formula-rows {
+    grid-template-columns: 1fr;
+  }
+
+  .formula-ch-card {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .review-slide-img {
+    border-radius: 10px;
+  }
+
+  #confirmModal .modal-footer {
+    padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  #videoExplainerModal {
+    padding: 0.45rem;
+  }
+
+  .ve-shell {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 16px;
+  }
+
+  .ve-dot.active {
+    width: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop:not(.hidden),
+  .modal-sheet,
+  .c991-shell,
+  .ve-shell,
+  .floating-casio-fab .fab-ring {
+    animation: none !important;
+  }
+
+  .floating-casio-fab,
+  .modal-header .btn-icon-only,
+  .btn-video-explainer,
+  #confirmOkBtn,
+  .ve-step-card,
+  .ve-dot {
+    transition: none !important;
+  }
+
+  .floating-casio-fab:hover,
+  #confirmOkBtn:hover:not(:disabled),
+  .btn-video-explainer:hover {
+    transform: none;
+  }
+}
