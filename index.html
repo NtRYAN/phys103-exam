@@ -358,6 +358,68 @@
     </div>
   </div>
 
+  <!-- Manim / 3Blue1Brown-Style Interactive Video Explainer Modal (Silent Visual Mode) -->
+  <div class="modal-backdrop hidden" id="videoExplainerModal" role="dialog" aria-modal="true" aria-label="شرح فيديو تفاعلي">
+    <div class="ve-shell">
+      <div class="ve-header">
+        <div class="ve-head-left" dir="ltr">
+          <span class="ve-sec-pill" id="veSecPill">SEC 9.4</span>
+          <span class="ve-title-en" id="veTitleEn">Physics Problem</span>
+        </div>
+        <div class="ve-head-right">
+          <span class="ve-title-ar" id="veTitleAr">شرح مسألة فيز 103</span>
+          <button class="ve-peek-btn" id="vePeekBtn" type="button" aria-expanded="false" aria-controls="vePeekDrawer">📄 عرض السؤال</button>
+          <button class="ve-close-btn" id="closeVideoExplainerModal" type="button" aria-label="إغلاق">✕</button>
+        </div>
+      </div>
+
+      <!-- Compact Translucent Slide-Down Original Question Peek Strip -->
+      <div class="ve-peek-drawer" id="vePeekDrawer" aria-hidden="true">
+        <div class="ve-peek-inner" id="vePeekBody"></div>
+      </div>
+
+      <div class="ve-stage">
+        <!-- Left Column: Progressive Glowing Manim Step Cards -->
+        <div class="ve-steps-col" id="veStepsCol"></div>
+
+        <!-- Right Column: Live 60fps Animated Physics Simulation Canvas + A/B/C/D Answer Reveal -->
+        <div class="ve-visual-col">
+          <div class="ve-canvas-card">
+            <canvas id="veCanvas" width="520" height="290"></canvas>
+          </div>
+          <div class="ve-options-panel">
+            <div class="ve-options-label">خيارات السؤال والإجابة المعتمدة</div>
+            <div class="ve-options-grid" id="veOptionsGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synchronized Arabic Step Explanation Subtitle Bar -->
+      <div class="ve-caption-bar">
+        <div class="ve-voice-meta">
+          <span class="ve-caption-badge" id="veCaptionBadge">💡 شرح الخطوة</span>
+        </div>
+        <p class="ve-caption-text" id="veCaption"></p>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="ve-controls">
+        <div class="ve-ctrl-group">
+          <button class="ve-btn ve-btn-play" id="vePlayBtn" type="button">⏸️ إيقاف مؤقت</button>
+          <button class="ve-btn" id="vePrevBtn" type="button">⏮️ السابق</button>
+          <button class="ve-btn" id="veNextBtn" type="button">التالي ⏭️</button>
+        </div>
+        <div class="ve-timeline-wrap">
+          <div class="ve-timeline" id="veTimeline"></div>
+          <span class="ve-step-counter" id="veStepCounter">الخطوة 1 من 4</span>
+        </div>
+        <div class="ve-ctrl-group">
+          <button class="ve-btn" id="veSpeedBtn" type="button" title="سرعة عرض الخطوات">1×</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirmation Modal -->
   <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
     <div class="modal-sheet modal-sm">

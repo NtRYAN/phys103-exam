@@ -2,19 +2,34 @@ import { MIDTERM1_EXAMS } from './data/midterm1.js';
 import { MIDTERM2_EXAMS } from './data/midterm2.js';
 import { FINAL_EXAMS } from './data/finals.js';
 import { SABR_BANK } from './data/sabr_bank.js';
+import { PAST_EXPLAINER_PACK } from './data/explainer_pack.js';
 import { CHAPTERS } from './formulas.js';
 import { renderFigureHtml } from './diagrams.js';
 import { generateFreshQuestions } from './generator.js';
 import { initCasio991 } from './casio991.js';
+import { initVideoExplainer } from './videoExplainer.js';
 
 const CHAPTER_MAP = Object.fromEntries(CHAPTERS.map((c) => [c.num, c]));
 const SECTION_MAP = Object.fromEntries(SABR_BANK.sections.map((s) => [s.sec, s]));
 const LETTERS = ['A', 'B', 'C', 'D'];
 
-// Hand-verified full exams (with exact cropped original PNG figures + full step-by-step Arabic solutions)
+// Hand-verified full exams (with exact cropped original PNG figures + full step-by-step Arabic solutions + Studio Manim Video/Audio)
 const VERIFIED_EXAMS = [...MIDTERM1_EXAMS, ...MIDTERM2_EXAMS, ...FINAL_EXAMS].map((ex) => ({
   ...ex,
-  isDetailed: true
+  isDetailed: true,
+  questions: ex.questions.map((q) => {
+    const pack = PAST_EXPLAINER_PACK[q.id];
+    if (!pack) return q;
+    return {
+      ...q,
+      explanation: pack.explanation || q.explanation,
+      visualType: pack.visualType || q.visualType || '',
+      visualLabels: pack.visualLabels || q.visualLabels || [],
+      videoSteps: pack.videoSteps || q.videoSteps || null,
+      audioSrc: null,
+      stepCues: null
+    };
+  })
 }));
 const VERIFIED_TAG_SET = new Set([
   'M1-47-2', 'M1-47-1', 'M1-45-1',
@@ -114,7 +129,12 @@ function toSabrQuestionObj(sq, displayNum) {
     imageTheme: sq.theme || 'light',
     options: ['A', 'B', 'C', 'D'],
     answer: sq.answer,
-    explanation: sq.explanation || `الإجابة الصحيحة المعتمدة من سبر هي الخيار **(${LETTERS[sq.answer]})**.\nالمصدر: \`${sq.examTag}\` · السكشن: \`${secInfo ? secInfo.titleEn : sq.section}\`.`
+    explanation: sq.explanation || `الإجابة الصحيحة المعتمدة من سبر هي الخيار **(${LETTERS[sq.answer]})**.\nالمصدر: \`${sq.examTag}\` · السكشن: \`${secInfo ? secInfo.titleEn : sq.section}\`.`,
+    videoSteps: sq.videoSteps || null,
+    visualType: sq.visualType || '',
+    visualLabels: sq.visualLabels || [],
+    audioSrc: null,
+    stepCues: null
   };
 }
 
@@ -1473,6 +1493,7 @@ function renderExamView() {
             ${q.examTag && q.examTag !== 'UNKNOWN' && !q.isGenerated ? `<span class="badge badge-mid1" dir="ltr">${q.examTag}</span>` : ''}
           </div>
           <div class="q-badges-row">
+            ${isPractice ? `<button class="btn btn-xs btn-video-explainer" id="openVideoExplainerBtn" type="button">🎬 شرح فيديو تفاعلي</button>` : ''}
             ${isPractice && !showSolution ? `<button class="btn btn-xs btn-outline" id="revealSolutionBtn" type="button">💡 أظهر الجواب</button>` : ''}
             <button class="btn btn-xs btn-outline flag-btn ${isFlagged ? 'flagged' : ''}" id="flagQuestionBtn" type="button">
               ${isFlagged ? '🚩 مُعلّم للمراجعة' : '🏳️ تحديد للمراجعة'}
@@ -1484,12 +1505,15 @@ function renderExamView() {
 
         ${showSolution ? `
           <div class="solution-box ${chosen !== undefined && chosen !== q.answer ? 'wrong-border' : ''}">
-            <div class="solution-title">
-              ${chosen === q.answer
-                ? '✅ إجابة صحيحة! أحسنت'
-                : chosen === undefined
-                  ? `💡 الإجابة الصحيحة: (${LETTERS[q.answer]})`
-                  : `❌ إجابة خاطئة — الصحيح هو الخيار (${LETTERS[q.answer]})`}
+            <div class="solution-header-row">
+              <div class="solution-title">
+                ${chosen === q.answer
+                  ? '✅ إجابة صحيحة! أحسنت'
+                  : chosen === undefined
+                    ? `💡 الإجابة الصحيحة: (${LETTERS[q.answer]})`
+                    : `❌ إجابة خاطئة — الصحيح هو الخيار (${LETTERS[q.answer]})`}
+              </div>
+              <button class="btn btn-xs btn-video-explainer" id="openVideoExplainerSolBtn" type="button">🎬 شاهد الشرح التفاعلي</button>
             </div>
             <div class="solution-body">${formatRichText(q.explanation)}</div>
           </div>
@@ -1577,6 +1601,13 @@ function bindExamEvents() {
     render();
   });
 
+  const openCurVideo = () => {
+    const curQ = s.questions[s.currentIndex];
+    if (curQ) videoExplainer.open(curQ);
+  };
+  document.getElementById('openVideoExplainerBtn')?.addEventListener('click', openCurVideo);
+  document.getElementById('openVideoExplainerSolBtn')?.addEventListener('click', openCurVideo);
+
   document.getElementById('pauseTimerBtn')?.addEventListener('click', () => {
     s.paused = !s.paused;
     render();
@@ -1660,7 +1691,10 @@ function renderResultsView() {
             </div>
             ${renderQuestionContentHtml(q, chosen, true, false, true)}
             <div class="solution-box ${isCorrect ? '' : 'wrong-border'}">
-              <div class="solution-title">📘 الإجابة والشرح:</div>
+              <div class="solution-header-row">
+                <div class="solution-title">📘 الإجابة والشرح:</div>
+                <button class="btn btn-xs btn-video-explainer" data-open-ve-idx="${idx}" type="button">🎬 شرح فيديو تفاعلي</button>
+              </div>
               <div class="solution-body">${formatRichText(q.explanation)}</div>
             </div>
           </article>
@@ -1727,6 +1761,13 @@ function renderResultsView() {
     btn.addEventListener('click', () => {
       state.reviewFilter = btn.dataset.revFilter;
       render();
+    });
+  });
+
+  appRoot.querySelectorAll('[data-open-ve-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qObj = s.questions[Number(btn.dataset.openVeIdx)];
+      if (qObj) videoExplainer.open(qObj);
     });
   });
 
@@ -1835,6 +1876,7 @@ const casioCalc = initCasio991(calcModal, [
   document.getElementById('openCalcBtn'),
   document.getElementById('floatingCalcFab')
 ]);
+const videoExplainer = initVideoExplainer();
 
 // ================= CONFIRM MODAL =================
 const confirmModal = document.getElementById('confirmModal');
