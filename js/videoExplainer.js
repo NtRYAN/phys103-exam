@@ -328,7 +328,7 @@ function resolveVisualType(q) {
     if (sec === '4.4' || sec === '4.5' || /circle|circular|centripetal|radial|دائر/.test(blob)) {
       return 'circular_motion';
     }
-    if (sec === '4.3' || /projectile|kicked|launch|range|مقذوف|مدى/.test(blob)) {
+    if (sec === '4.3' || /projectile|kicked|launch|range|shell|cannon|artillery|tank|fired|mortar|مقذوف|مدى|قذيفة|دبابة|مدفع/.test(blob)) {
       if (/cliff|building|roof|tower|table|horizontally|حافة|مبنى|برج|أفقياً/.test(blob)) {
         return 'projectile_cliff';
       }
@@ -603,6 +603,468 @@ function drawTitleOverlay(ctx, W, y, text, color = '#93c5fd') {
   ctx.textAlign = 'center';
   ctx.fillStyle = color;
   ctx.fillText(text, W / 2, y);
+  ctx.restore();
+}
+
+// ================= TANK PROJECTILE SIMULATION HELPERS (K2 / XK2 Style) =================
+
+function drawK2Tank(ctx, anchorX, groundY, barrelRad, recoil = 0, scale = 1, opts = {}) {
+  // anchorX is the horizontal center of the tank hull; groundY is track bottom contact line.
+  // Returns { mx, my } exact world coordinates of the cannon muzzle tip.
+  const s = scale;
+  const hullKick = recoil * 3.2 * s;
+  const barrelKick = recoil * 9.5 * s;
+  const pitch = recoil * -0.022;
+  const cx = anchorX - hullKick;
+  const flagWave = Math.sin((opts.t || 0) * 6.5) * 2.2 * s;
+
+  ctx.save();
+  ctx.translate(cx, groundY);
+  ctx.scale(s, s);
+
+  // Subtle ground shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+  ctx.beginPath();
+  ctx.ellipse(0, 1.5, 43, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Rear dust kickup when firing
+  if (recoil > 0.05) {
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const puffR = (7 + i * 5) * (0.65 + (1 - recoil) * 0.55);
+      const px = -34 - i * 8 - (1 - recoil) * 10;
+      const py = -4 - i * 2.6;
+      const alpha = Math.max(0, recoil * (0.38 - i * 0.07));
+      ctx.fillStyle = `rgba(196, 174, 134, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, puffR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.rotate(pitch);
+
+  // 1. Track loop & running gear (6 road wheels + idler + drive sprocket)
+  ctx.fillStyle = '#1f241f';
+  ctx.strokeStyle = '#474334';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-31, -13);
+  ctx.lineTo(31, -13);
+  ctx.lineTo(36, -6);
+  ctx.lineTo(29, 0);
+  ctx.lineTo(-29, 0);
+  ctx.lineTo(-35, -6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Track inner olive backing
+  ctx.fillStyle = '#2d3025';
+  ctx.fillRect(-28, -11, 56, 9);
+
+  // 6 road wheels (matching K2 layout)
+  for (let i = 0; i < 6; i++) {
+    const wx = -21 + i * 8.4;
+    const wy = -5.2;
+    ctx.fillStyle = '#5c553d';
+    ctx.beginPath();
+    ctx.arc(wx, wy, 4.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#22261e';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.fillStyle = '#8b7e58';
+    ctx.beginPath();
+    ctx.arc(wx, wy, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Rear drive sprocket & front idler
+  [-30.5, 30.8].forEach((wx, idx) => {
+    ctx.fillStyle = idx === 0 ? '#4b4531' : '#57503a';
+    ctx.beginPath();
+    ctx.arc(wx, -8.2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1f241e';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+  });
+
+  // 2. Hull body (sloped K2 modern armor with camo)
+  ctx.beginPath();
+  ctx.moveTo(-36, -13);
+  ctx.lineTo(-34, -20.5);
+  ctx.lineTo(22, -20.5);
+  ctx.lineTo(38, -14);
+  ctx.lineTo(36, -10.5);
+  ctx.lineTo(-35, -10.5);
+  ctx.closePath();
+  ctx.fillStyle = '#556142';
+  ctx.fill();
+
+  // Side skirt ERA camo patches
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#8d7d56';
+  ctx.beginPath();
+  ctx.moveTo(-26, -21); ctx.lineTo(-10, -21); ctx.lineTo(-14, -10); ctx.lineTo(-29, -10); ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(8, -21); ctx.lineTo(24, -21); ctx.lineTo(18, -10); ctx.lineTo(3, -10); ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2c3327';
+  ctx.beginPath();
+  ctx.moveTo(-6, -21); ctx.lineTo(6, -21); ctx.lineTo(1, -10); ctx.lineTo(-9, -10); ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(26, -21); ctx.lineTo(39, -14); ctx.lineTo(30, -10); ctx.lineTo(22, -10); ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Hull outline & ERA skirt segment lines
+  ctx.strokeStyle = '#9aa88c';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(-36, -13);
+  ctx.lineTo(-34, -20.5);
+  ctx.lineTo(22, -20.5);
+  ctx.lineTo(38, -14);
+  ctx.lineTo(36, -10.5);
+  ctx.lineTo(-35, -10.5);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(20, 24, 18, 0.55)';
+  ctx.lineWidth = 0.8;
+  for (let x = -25; x <= 20; x += 9) {
+    ctx.beginPath();
+    ctx.moveTo(x, -20.2);
+    ctx.lineTo(x, -10.8);
+    ctx.stroke();
+  }
+
+  // Subtle K2 front stencil
+  ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+  ctx.font = '700 4.5px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('K2', 28, -13.2);
+
+  // 3. Main gun barrel (pivots at mantlet with smooth recoil)
+  const pivotX = 11.5;
+  const pivotY = -27.2;
+  const barrelLen = 49;
+
+  ctx.save();
+  ctx.translate(pivotX, pivotY);
+  ctx.rotate(barrelRad);
+  const bx0 = -barrelKick;
+
+  // Barrel base sleeve
+  ctx.fillStyle = '#3b4333';
+  ctx.fillRect(bx0, -3.1, 13, 6.2);
+  // Main tube
+  const tubeGrad = ctx.createLinearGradient(0, -2.5, 0, 2.5);
+  tubeGrad.addColorStop(0, '#788464');
+  tubeGrad.addColorStop(0.5, '#555f46');
+  tubeGrad.addColorStop(1, '#2f3527');
+  ctx.fillStyle = tubeGrad;
+  ctx.fillRect(bx0 + 4, -2.15, barrelLen - 4, 4.3);
+  // Camo band on barrel
+  ctx.fillStyle = '#8b7b56';
+  ctx.fillRect(bx0 + 28, -2.15, 8.5, 4.3);
+  // Iconic mid-barrel bore evacuator (fume extractor)
+  const evacGrad = ctx.createLinearGradient(0, -3.6, 0, 3.6);
+  evacGrad.addColorStop(0, '#6a7459');
+  evacGrad.addColorStop(0.5, '#464f39');
+  evacGrad.addColorStop(1, '#262c20');
+  ctx.fillStyle = evacGrad;
+  ctx.beginPath();
+  ctx.moveTo(bx0 + 18, -2.2);
+  ctx.lineTo(bx0 + 20, -3.4);
+  ctx.lineTo(bx0 + 26.5, -3.4);
+  ctx.lineTo(bx0 + 28.5, -2.2);
+  ctx.lineTo(bx0 + 28.5, 2.2);
+  ctx.lineTo(bx0 + 26.5, 3.4);
+  ctx.lineTo(bx0 + 20, 3.4);
+  ctx.lineTo(bx0 + 18, 2.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#1f241c';
+  ctx.lineWidth = 0.7;
+  ctx.stroke();
+
+  // Muzzle tip collar & reference sensor
+  ctx.fillStyle = '#303628';
+  ctx.fillRect(bx0 + barrelLen - 3, -2.6, 3.4, 5.2);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(bx0 + barrelLen - 1.8, -3.5, 1.4, 1.2);
+  ctx.restore();
+
+  // 4. Turret (angular low-profile K2 turret)
+  ctx.beginPath();
+  ctx.moveTo(-25, -20.5);
+  ctx.lineTo(-27, -29.2);
+  ctx.lineTo(-14, -31.8);
+  ctx.lineTo(7, -31.8);
+  ctx.lineTo(18.5, -26.8);
+  ctx.lineTo(16.5, -20.5);
+  ctx.closePath();
+  ctx.fillStyle = '#5c6848';
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = '#928159';
+  ctx.beginPath();
+  ctx.moveTo(-24, -32); ctx.lineTo(-9, -32); ctx.lineTo(-12, -20); ctx.lineTo(-26, -20); ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2d3428';
+  ctx.beginPath();
+  ctx.moveTo(2, -32); ctx.lineTo(15, -32); ctx.lineTo(10, -20); ctx.lineTo(-2, -20); ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = '#b1bea4';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(-25, -20.5);
+  ctx.lineTo(-27, -29.2);
+  ctx.lineTo(-14, -31.8);
+  ctx.lineTo(7, -31.8);
+  ctx.lineTo(18.5, -26.8);
+  ctx.lineTo(16.5, -20.5);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Turret rear bustle cage rack
+  ctx.strokeStyle = 'rgba(203, 213, 225, 0.55)';
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(-26.5, -22.5); ctx.lineTo(-33.5, -22.5); ctx.lineTo(-33.5, -28.8); ctx.lineTo(-26.5, -28.8);
+  ctx.moveTo(-30, -22.5); ctx.lineTo(-30, -28.8);
+  ctx.stroke();
+
+  // Commander optic & hatch
+  ctx.fillStyle = '#384031';
+  ctx.fillRect(-10.5, -35.6, 5.2, 3.8);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(-6.5, -34.6, 1.3, 1.5);
+  ctx.fillStyle = '#474f3b';
+  ctx.fillRect(0.5, -34.2, 4.6, 2.5);
+
+  // Radio antennas & subtle red range flag (inspired by user's photo 1)
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(-20.5, -31.5); ctx.lineTo(-22.5, -45.5);
+  ctx.moveTo(-16.8, -31.5); ctx.lineTo(-17.8, -42.5);
+  ctx.stroke();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.moveTo(-22.5, -45.5);
+  ctx.lineTo(-29.5, -43.2 + flagWave * 0.45);
+  ctx.lineTo(-22.5, -40.5);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+
+  // Compute exact world muzzle tip coordinates
+  const localDist = barrelLen - barrelKick;
+  const localX = pivotX + Math.cos(barrelRad) * localDist;
+  const localY = pivotY + Math.sin(barrelRad) * localDist;
+  const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+  return {
+    mx: cx + s * (localX * cosP - localY * sinP),
+    my: groundY + s * (localX * sinP + localY * cosP),
+  };
+}
+
+function drawMuzzleBlast(ctx, mx, my, angle, phase) {
+  // phase: 0 (ignition) -> 1 (dissipated)
+  if (phase < 0 || phase > 1) return;
+  const cosA = Math.cos(angle), sinA = Math.sin(angle);
+  const fade = Math.max(0, 1 - phase);
+
+  ctx.save();
+  ctx.translate(mx, my);
+  ctx.rotate(angle);
+
+  // Expanding shockwave ring perpendicular to barrel
+  if (phase < 0.72) {
+    const sp = phase / 0.72;
+    ctx.strokeStyle = `rgba(254, 243, 199, ${(0.65 * (1 - sp)).toFixed(3)})`;
+    ctx.lineWidth = Math.max(0.8, 3.2 * (1 - sp));
+    ctx.beginPath();
+    ctx.ellipse(10 + sp * 28, 0, 5 + sp * 9, 10 + sp * 34, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Forward jet spear (high-pressure gas exiting barrel)
+  const jetLen = (26 + phase * 44) * Math.pow(fade, 0.45);
+  const blastR = (13 + Math.sin(Math.min(1, phase * 1.45) * Math.PI * 0.5) * 24) * Math.pow(fade, 0.35);
+
+  // Outer turbulent fireball cloud (like uploaded photo 1)
+  const cloudX = 14 + phase * 22;
+  const outerGrad = ctx.createRadialGradient(cloudX, 0, blastR * 0.12, cloudX, 0, blastR * 1.35);
+  outerGrad.addColorStop(0, `rgba(255, 251, 235, ${(0.95 * fade).toFixed(3)})`);
+  outerGrad.addColorStop(0.28, `rgba(251, 146, 60, ${(0.92 * fade).toFixed(3)})`);
+  outerGrad.addColorStop(0.62, `rgba(234, 88, 12, ${(0.72 * fade).toFixed(3)})`);
+  outerGrad.addColorStop(0.85, `rgba(124, 45, 18, ${(0.38 * fade).toFixed(3)})`);
+  outerGrad.addColorStop(1, 'rgba(71, 85, 105, 0)');
+
+  ctx.fillStyle = outerGrad;
+  const lobes = 7;
+  for (let i = 0; i < lobes; i++) {
+    const la = (i / lobes) * Math.PI * 2 + phase * 1.4;
+    const dist = blastR * (0.28 + 0.18 * Math.sin(i * 2.1));
+    ctx.beginPath();
+    ctx.arc(cloudX + Math.cos(la) * dist, Math.sin(la) * dist * 0.85, blastR * (0.68 + 0.12 * (i % 2)), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Hot white-yellow core jet
+  const coreGrad = ctx.createRadialGradient(6, 0, 1, 10, 0, jetLen * 0.72);
+  coreGrad.addColorStop(0, `rgba(255, 255, 255, ${(fade * 0.98).toFixed(3)})`);
+  coreGrad.addColorStop(0.35, `rgba(254, 240, 138, ${(fade * 0.88).toFixed(3)})`);
+  coreGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+  ctx.fillStyle = coreGrad;
+  ctx.beginPath();
+  ctx.ellipse(jetLen * 0.34, 0, jetLen * 0.52, Math.max(4, blastR * 0.42), 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  // Warm lingering smoke wisps in world coordinates
+  if (phase > 0.25) {
+    const sp = (phase - 0.25) / 0.75;
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const sx = mx + cosA * (18 + i * 7 + sp * 14);
+      const sy = my + sinA * (18 + i * 7 + sp * 14) - sp * (10 + i * 4);
+      ctx.fillStyle = `rgba(203, 213, 225, ${(0.22 * (1 - sp) * (1 - i * 0.15)).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 8 + i * 3 + sp * 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawArtilleryShell(ctx, x, y, headingAngle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(headingAngle);
+
+  // Hot glowing tracer flame tail
+  const tailGrad = ctx.createLinearGradient(-22, 0, -4, 0);
+  tailGrad.addColorStop(0, 'rgba(249, 115, 22, 0)');
+  tailGrad.addColorStop(0.55, 'rgba(251, 146, 60, 0.72)');
+  tailGrad.addColorStop(1, 'rgba(254, 240, 138, 0.98)');
+  ctx.fillStyle = tailGrad;
+  ctx.beginPath();
+  ctx.moveTo(-24, 0);
+  ctx.lineTo(-4.5, -3.2);
+  ctx.lineTo(-4.5, 3.2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Outer brass-steel ogive shell body
+  ctx.fillStyle = '#facc15';
+  ctx.strokeStyle = '#78350f';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(-5.5, -3.1);
+  ctx.lineTo(2.5, -3.1);
+  ctx.quadraticCurveTo(9.5, -2.4, 11.5, 0);
+  ctx.quadraticCurveTo(9.5, 2.4, 2.5, 3.1);
+  ctx.lineTo(-5.5, 3.1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Copper driving band & tip highlight
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(-3.6, -3.1, 2.1, 6.2);
+  ctx.fillStyle = '#fef9c3';
+  ctx.beginPath();
+  ctx.arc(6.8, -0.6, 1.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawImpactExplosion(ctx, ix, iy, phase) {
+  if (phase < 0 || phase > 1) return;
+  const fade = Math.max(0, 1 - phase);
+
+  ctx.save();
+  ctx.translate(ix, iy);
+
+  // Expanding blast ring
+  ctx.strokeStyle = `rgba(253, 224, 71, ${(0.75 * fade).toFixed(3)})`;
+  ctx.lineWidth = Math.max(0.8, 2.8 * fade);
+  ctx.beginPath();
+  ctx.ellipse(0, -2, 8 + phase * 34, 4 + phase * 14, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Plume fireball
+  const r = 10 + phase * 22;
+  const grad = ctx.createRadialGradient(0, -r * 0.45, 2, 0, -r * 0.45, r * 1.2);
+  grad.addColorStop(0, `rgba(255, 251, 235, ${(0.95 * fade).toFixed(3)})`);
+  grad.addColorStop(0.35, `rgba(251, 146, 60, ${(0.88 * fade).toFixed(3)})`);
+  grad.addColorStop(0.7, `rgba(194, 65, 12, ${(0.55 * fade).toFixed(3)})`);
+  grad.addColorStop(1, 'rgba(71, 85, 105, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, -r * 0.42, r, Math.PI, 0, false);
+  ctx.arc(0, -r * 0.55, r * 0.72, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Debris sparks flying outward
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI * (0.12 + 0.76 * (i / 7));
+    const d = (10 + phase * 38) * (0.75 + 0.25 * (i % 3));
+    const sx = Math.cos(a) * d;
+    const sy = Math.sin(a) * d + phase * phase * 18;
+    ctx.fillStyle = i % 2 === 0 ? `rgba(254, 240, 138, ${fade.toFixed(3)})` : `rgba(249, 115, 22, ${fade.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, Math.max(0.8, 2.3 * fade), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawTargetFlag(ctx, tx, groundY, hitGlow = 0) {
+  ctx.save();
+  // Sandbag berm base
+  ctx.fillStyle = hitGlow > 0.1 ? '#b45309' : '#6b5f45';
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.ellipse(tx, groundY - 2, 13, 4.5, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.stroke();
+
+  // Bullseye marker
+  ctx.strokeStyle = hitGlow > 0.1 ? '#fef08a' : '#ef4444';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tx, groundY - 4);
+  ctx.lineTo(tx, groundY - 24);
+  ctx.stroke();
+
+  ctx.fillStyle = hitGlow > 0.1 ? '#facc15' : '#ef4444';
+  ctx.beginPath();
+  ctx.arc(tx, groundY - 24, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(tx, groundY - 24, 2.5, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
@@ -1016,105 +1478,255 @@ function drawChapterSimulation(ctx, W, H, q, t, stepIdx, totalSteps) {
       break;
     }
 
-    // 9. PROJECTILE GROUND
+    // 9. PROJECTILE GROUND (Symmetric K2 Tank Firing Simulation)
     case 'projectile_ground': {
-      const x0 = 56, y0 = H - 46, span = W - 112, peak = H * 0.54;
-      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(28, y0); ctx.lineTo(W - 28, y0); ctx.stroke();
+      const groundY = H - 46;
+      const tankAnchorX = 76;
+      const tankScale = 0.95;
+      const barrelRad = -0.785398; // exact 45° elevation so barrel is tangent to symmetric parabola
+      const targetX = W - 54;
 
-      // Trajectory parabola
+      // Range ground strip (subtle grass/dirt band under blueprint grid)
       ctx.save();
-      ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.58)';
+      const terrainGrad = ctx.createLinearGradient(0, groundY, 0, H);
+      terrainGrad.addColorStop(0, 'rgba(63, 78, 52, 0.52)');
+      terrainGrad.addColorStop(0.28, 'rgba(42, 48, 36, 0.45)');
+      terrainGrad.addColorStop(1, 'rgba(15, 23, 42, 0.65)');
+      ctx.fillStyle = terrainGrad;
+      ctx.fillRect(24, groundY, W - 48, H - groundY - 6);
+      ctx.strokeStyle = '#7c8b6d';
       ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(24, groundY); ctx.lineTo(W - 24, groundY); ctx.stroke();
+      ctx.restore();
+
+      // Cycle: 0..0.08 aim/ready | 0.08..0.82 shell flight | 0.82..1.00 impact
+      const cycle = (t * 0.27) % 1;
+      const fireStart = 0.08;
+      const flightEnd = 0.82;
+      const flying = cycle >= fireStart && cycle <= flightEnd;
+      const u = flying ? (cycle - fireStart) / (flightEnd - fireStart) : (cycle > flightEnd ? 1 : 0);
+      const blastPhase = cycle >= fireStart ? Math.min(1.5, (cycle - fireStart) / 0.22) : -1;
+      const impactPhase = cycle >= flightEnd ? Math.min(1.5, (cycle - flightEnd) / 0.18) : -1;
+      const recoil = blastPhase >= 0 && blastPhase < 1 ? Math.pow(1 - blastPhase, 2.2) : 0;
+
+      // Exact un-recoiled muzzle coordinates = launch origin (x0, y0)
+      const x0 = tankAnchorX + tankScale * (11.5 + Math.cos(barrelRad) * 49);
+      const y0 = groundY + tankScale * (-27.2 + Math.sin(barrelRad) * 49);
+      const span = targetX - x0;
+      // Match initial slope dy/dx = -tan(|barrelRad|) for a TRUE symmetric parabola with Δy = 0
+      const peak = (span * Math.tan(Math.abs(barrelRad))) / 4;
+
+      // Symmetric parabola: same launch & impact elevation y0 -> apex is EXACTLY at u = 0.5
+      const trajAt = (uu) => {
+        const px = x0 + span * uu;
+        const py = y0 - 4 * peak * uu * (1 - uu);
+        const dx = span;
+        const dy = -4 * peak * (1 - 2 * uu);
+        return { px, py, dx, dy };
+      };
+
+      // Horizontal launch-level datum line (Δy = 0 reference connecting muzzle to target)
+      ctx.save();
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(targetX, y0); ctx.stroke();
+
+      // Symmetric trajectory parabola guide
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.62)';
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      for (let u = 0; u <= 1; u += 0.02) {
-        const px = x0 + span * u;
-        const py = y0 - 4 * peak * u * (1 - u);
-        if (u === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      for (let k = 0; k <= 60; k++) {
+        const pt = trajAt(k / 60);
+        if (k === 0) ctx.moveTo(pt.px, pt.py); else ctx.lineTo(pt.px, pt.py);
       }
       ctx.stroke();
 
-      // Launch angle arc
+      // Launch angle θ₀ arc at muzzle
       ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + 46, y0); ctx.stroke();
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(x0, y0, 34, -0.92, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x0, y0, 28, barrelRad, 0); ctx.stroke();
       ctx.fillStyle = '#facc15';
       ctx.font = '700 12px "JetBrains Mono", monospace';
-      ctx.fillText('θ₀', x0 + 38, y0 - 12);
+      ctx.textAlign = 'left';
+      ctx.fillText('θ₀', x0 + 34, y0 - 9);
 
-      // Apex marker
+      // Exact symmetric apex marker (u = 0.5, v_y = 0)
+      const apex = trajAt(0.5);
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(147, 197, 253, 0.45)';
-      ctx.beginPath(); ctx.moveTo(x0 + span / 2, y0); ctx.lineTo(x0 + span / 2, y0 - peak); ctx.stroke();
+      ctx.strokeStyle = 'rgba(147, 197, 253, 0.52)';
+      ctx.beginPath(); ctx.moveTo(apex.px, y0); ctx.lineTo(apex.px, apex.py); ctx.stroke();
       ctx.restore();
 
-      const u = (t * 0.33) % 1;
-      const bx = x0 + span * u;
-      const by = y0 - 4 * peak * u * (1 - u);
-      const vyLen = -4 * peak * (1 - 2 * u) * 0.22;
+      // Elevated target post so target center sits at exact elevation y0 (symmetric Δy = 0)
+      ctx.save();
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.fillRect(targetX - 3.5, y0, 7, groundY - y0);
+      ctx.strokeRect(targetX - 3.5, y0, 7, groundY - y0);
+      ctx.fillStyle = impactPhase >= 0 && impactPhase <= 1 ? '#facc15' : '#ef4444';
+      ctx.beginPath(); ctx.arc(targetX, y0, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(targetX, y0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
 
-      // Trail
-      for (let k = 1; k <= 6; k++) {
-        const uk = Math.max(0, u - k * 0.035);
-        ctx.fillStyle = `rgba(250, 204, 21, ${(0.55 - k * 0.08).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(x0 + span * uk, y0 - 4 * peak * uk * (1 - uk), 3.6, 0, Math.PI * 2); ctx.fill();
+      // Draw K2 Tank & live muzzle blast
+      const liveMuzzle = drawK2Tank(ctx, tankAnchorX, groundY, barrelRad, recoil, tankScale, { t });
+      if (blastPhase >= 0 && blastPhase <= 1) {
+        drawMuzzleBlast(ctx, liveMuzzle.mx, liveMuzzle.my, barrelRad, blastPhase);
       }
 
-      drawArrow(ctx, bx, by, bx + 42, by, '#34d399', 'v_x', 0, -12);
-      if (Math.abs(vyLen) > 5) drawArrow(ctx, bx, by, bx, by + vyLen, '#f472b6', 'v_y', 18, 0);
-      drawParticle(ctx, bx, by, 6.5, '#facc15');
-      ctx.fillStyle = '#93c5fd'; ctx.font = '700 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
-      ctx.fillText('H_max', x0 + span / 2, y0 - peak - 12);
-      drawBracket(ctx, x0, y0 + 17, x0 + span, y0 + 17, 'Range R = v₀² sin(2θ) / g', '#cbd5e1', 15);
+      // Draw flying shell + smoke trail + live velocity vectors
+      if (flying) {
+        for (let k = 1; k <= 10; k++) {
+          const uk = u - k * 0.028;
+          if (uk < 0) continue;
+          const tp = trajAt(uk);
+          ctx.fillStyle = k <= 3
+            ? `rgba(251, 146, 60, ${(0.55 - k * 0.12).toFixed(2)})`
+            : `rgba(203, 213, 225, ${(0.34 - k * 0.03).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(tp.px, tp.py, 2.5 + k * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const cur = trajAt(u);
+        const heading = Math.atan2(cur.dy, cur.dx);
+        const vyVecLen = cur.dy * 0.13;
+
+        drawArrow(ctx, cur.px, cur.py, cur.px + 42, cur.py, '#34d399', 'v_x', 14, 0, 2.2);
+        if (Math.abs(vyVecLen) > 4.5) {
+          drawArrow(ctx, cur.px, cur.py, cur.px, cur.py + vyVecLen, '#f472b6', 'v_y', -18, 0, 2.2);
+        }
+        drawArtilleryShell(ctx, cur.px, cur.py, heading);
+
+        // Live telemetry glass tag (centered top sky so it never overlaps question badges)
+        const phaseTxt = Math.abs(u - 0.5) < 0.07 ? 'APEX · v_y = 0' : (u < 0.5 ? 'ASCENT' : 'DESCENT');
+        drawGlassTag(ctx, W / 2, 22, phaseTxt, Math.abs(u - 0.5) < 0.07 ? '#facc15' : '#38bdf8', 'center');
+      } else if (impactPhase >= 0 && impactPhase <= 1) {
+        drawImpactExplosion(ctx, targetX, y0, impactPhase);
+        drawGlassTag(ctx, W / 2, 22, 'IMPACT · Δx = R', '#fb923c', 'center');
+      } else {
+        drawGlassTag(ctx, W / 2, 22, 'LOCKED · READY', '#34d399', 'center');
+      }
+
+      ctx.fillStyle = '#93c5fd';
+      ctx.font = '700 11.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('H_max', apex.px, Math.max(40, apex.py - 12));
+      drawBracket(ctx, x0, groundY + 17, targetX, groundY + 17, 'Range R = v₀² sin(2θ) / g', '#cbd5e1', 15);
       break;
     }
 
-    // 10. PROJECTILE CLIFF
+    // 10. PROJECTILE CLIFF (K2 Tank Firing Horizontally from Ridge)
     case 'projectile_cliff': {
       const groundY = H - 42;
-      const cliffX = 128;
-      const cliffY = 92;
-      const landX = W - 64;
+      const cliffX = 148;
+      const cliffY = 104;
+      const tankAnchorX = 76;
+      const tankScale = 0.88;
+      const barrelRad = 0; // Horizontal launch (θ₀ = 0°)
+      const landX = W - 56;
 
-      // Cliff silhouette
+      // Cliff silhouette & valley range ground
       ctx.save();
-      ctx.fillStyle = 'rgba(51, 65, 85, 0.65)';
+      const cliffGrad = ctx.createLinearGradient(24, cliffY, 24, groundY);
+      cliffGrad.addColorStop(0, 'rgba(65, 76, 56, 0.82)');
+      cliffGrad.addColorStop(0.22, 'rgba(51, 65, 85, 0.72)');
+      cliffGrad.addColorStop(1, 'rgba(30, 41, 59, 0.82)');
+      ctx.fillStyle = cliffGrad;
       ctx.strokeStyle = '#60a5fa';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(28, groundY);
-      ctx.lineTo(28, cliffY);
+      ctx.moveTo(24, groundY);
+      ctx.lineTo(24, cliffY);
       ctx.lineTo(cliffX, cliffY);
       ctx.lineTo(cliffX, groundY);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // Valley ground
-      ctx.strokeStyle = '#64748b';
-      ctx.beginPath(); ctx.moveTo(cliffX, groundY); ctx.lineTo(W - 28, groundY); ctx.stroke();
+      ctx.strokeStyle = '#7c8b6d';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(cliffX, groundY); ctx.lineTo(W - 24, groundY); ctx.stroke();
+      ctx.restore();
 
-      // Half-parabola path from cliff edge
+      const cycle = (t * 0.30) % 1;
+      const fireStart = 0.08;
+      const flightEnd = 0.82;
+      const flying = cycle >= fireStart && cycle <= flightEnd;
+      const u = flying ? (cycle - fireStart) / (flightEnd - fireStart) : (cycle > flightEnd ? 1 : 0);
+      const blastPhase = cycle >= fireStart ? Math.min(1.5, (cycle - fireStart) / 0.22) : -1;
+      const impactPhase = cycle >= flightEnd ? Math.min(1.5, (cycle - flightEnd) / 0.18) : -1;
+      const recoil = blastPhase >= 0 && blastPhase < 1 ? Math.pow(1 - blastPhase, 2.2) : 0;
+
+      // Reference muzzle coordinates (un-recoiled)
+      const x0 = tankAnchorX + tankScale * (11.5 + 49);
+      const y0 = cliffY + tankScale * (-27.2);
+      const span = landX - x0;
+
+      // Half-parabola path from muzzle tip to valley target
+      const trajAt = (uu) => {
+        const px = x0 + span * uu;
+        const py = y0 + (groundY - y0) * (uu * uu);
+        const dx = span;
+        const dy = 2 * (groundY - y0) * uu;
+        return { px, py, dx, dy };
+      };
+
+      ctx.save();
       ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.62)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      for (let u = 0; u <= 1; u += 0.02) {
-        const px = cliffX + (landX - cliffX) * u;
-        const py = cliffY - 6 + (groundY - cliffY) * (u * u);
-        if (u === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      for (let k = 0; k <= 45; k++) {
+        const pt = trajAt(k / 45);
+        if (k === 0) ctx.moveTo(pt.px, pt.py); else ctx.lineTo(pt.px, pt.py);
       }
       ctx.stroke();
       ctx.restore();
 
-      const u = (t * 0.38) % 1;
-      const bx = cliffX + (landX - cliffX) * u;
-      const by = cliffY - 6 + (groundY - cliffY) * (u * u);
+      drawTargetFlag(ctx, landX, groundY, impactPhase >= 0 && impactPhase <= 1 ? 1 - impactPhase : 0);
 
-      drawArrow(ctx, bx, by, bx + 42, by, '#34d399', 'v_x', 0, -12);
-      if (u > 0.08) drawArrow(ctx, bx, by, bx, by + u * 54, '#f472b6', 'v_y', 20, 4);
-      drawParticle(ctx, bx, by, 6.5, '#facc15');
-      drawBracket(ctx, cliffX - 24, cliffY, cliffX - 24, groundY, 'h', '#facc15', -14);
+      // Draw K2 Tank perched on cliff plateau
+      const liveMuzzle = drawK2Tank(ctx, tankAnchorX, cliffY, barrelRad, recoil, tankScale, { t });
+      if (blastPhase >= 0 && blastPhase <= 1) {
+        drawMuzzleBlast(ctx, liveMuzzle.mx, liveMuzzle.my, barrelRad, blastPhase);
+      }
+
+      if (flying) {
+        for (let k = 1; k <= 9; k++) {
+          const uk = u - k * 0.03;
+          if (uk < 0) continue;
+          const tp = trajAt(uk);
+          ctx.fillStyle = k <= 3
+            ? `rgba(251, 146, 60, ${(0.52 - k * 0.12).toFixed(2)})`
+            : `rgba(203, 213, 225, ${(0.32 - k * 0.03).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(tp.px, tp.py, 2.4 + k * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const cur = trajAt(u);
+        const heading = Math.atan2(cur.dy, cur.dx);
+        drawArrow(ctx, cur.px, cur.py, cur.px + 42, cur.py, '#34d399', 'v_x', 14, 0, 2.2);
+        if (u > 0.08) {
+          drawArrow(ctx, cur.px, cur.py, cur.px, cur.py + u * 52, '#f472b6', 'v_y', -18, 4, 2.2);
+        }
+        drawArtilleryShell(ctx, cur.px, cur.py, heading);
+        drawGlassTag(ctx, W / 2, 22, 'HORIZONTAL LAUNCH · θ₀ = 0°', '#38bdf8', 'center');
+      } else if (impactPhase >= 0 && impactPhase <= 1) {
+        drawImpactExplosion(ctx, landX, groundY, impactPhase);
+        drawGlassTag(ctx, W / 2, 22, 'IMPACT · x = v₀x · t', '#fb923c', 'center');
+      } else {
+        drawGlassTag(ctx, W / 2, 22, 'LOCKED · ELEVATED', '#34d399', 'center');
+      }
+
+      drawBracket(ctx, cliffX - 18, cliffY, cliffX - 18, groundY, 'h', '#facc15', -14);
       drawBracket(ctx, cliffX, groundY + 16, landX, groundY + 16, 'x = v₀x · t', '#93c5fd', 14);
       break;
     }
