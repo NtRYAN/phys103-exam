@@ -1,5 +1,10 @@
-// CollaNote / GoodNotes-style digital scratchpad for PHYS 103 Exam Simulator
-// Optimized for iPad Apple Pencil (Pointer Events + coalesced 120Hz/240Hz samples + palm rejection)
+// CollaNote / PencilKit-grade Dual-Layer Ink Engine for PHYS 103 Exam Simulator
+// Zero-lag 120Hz/240Hz Apple Pencil architecture:
+//   - Layer 1 (#spCanvas): committed ink bitmap (never redrawn while writing!)
+//   - Layer 2 (#spLiveCanvas): live active stroke overlay (incremental O(1) segment draw)
+//   - Cached bounding rect (zero layout thrash during pointermove)
+//   - Safari iOS touchstart preventDefault + touch-action:none (eliminates WebKit stroke stutter)
+//   - EMA pressure smoothing + Quadratic midpoint Bezier curves + desynchronized 2D context
 
 const PREFS_KEY = 'phys103_sp_prefs_v1';
 const NOTES_PREFIX = 'phys103_sp_note_v1::';
@@ -15,8 +20,8 @@ const PEN_COLORS = [
 
 const PEN_SIZES = [
   { id: 's', label: 'رفيع', pen: 2.2, hl: 14, eraser: 14 },
-  { id: 'm', label: 'متوسط', pen: 3.8, hl: 22, eraser: 24 },
-  { id: 'l', label: 'سميك', pen: 6.4, hl: 32, eraser: 40 },
+  { id: 'm', label: 'متوسط', pen: 3.6, hl: 22, eraser: 24 },
+  { id: 'l', label: 'سميك', pen: 6.0, hl: 32, eraser: 40 },
 ];
 
 const PAPER_STYLES = [
@@ -28,6 +33,7 @@ const PAPER_STYLES = [
 
 const memNotes = new Map();
 const memRedo = new Map();
+let saveTimer = null;
 
 function loadPrefs() {
   try {
@@ -90,15 +96,20 @@ function getStrokes(noteKey) {
   return empty;
 }
 
-function persistStrokes(noteKey, strokes) {
+function persistStrokes(noteKey, strokes, immediate = false) {
   memNotes.set(noteKey, strokes);
-  try {
-    if (!strokes.length) {
-      localStorage.removeItem(NOTES_PREFIX + noteKey);
-    } else {
-      localStorage.setItem(NOTES_PREFIX + noteKey, JSON.stringify(strokes));
-    }
-  } catch {}
+  const doWrite = () => {
+    try {
+      if (!strokes.length) {
+        localStorage.removeItem(NOTES_PREFIX + noteKey);
+      } else {
+        localStorage.setItem(NOTES_PREFIX + noteKey, JSON.stringify(strokes));
+      }
+    } catch {}
+  };
+  if (saveTimer) clearTimeout(saveTimer);
+  if (immediate) doWrite();
+  else saveTimer = setTimeout(doWrite, 180);
 }
 
 function getSizeSpec(sizeId) {
@@ -106,57 +117,92 @@ function getSizeSpec(sizeId) {
 }
 
 function widthForPoint(stroke, p) {
+  if (stroke.tool !== 'pen' || !stroke.isPen) return stroke.baseWidth;
   const pressure = typeof p === 'number' && p > 0 ? p : 0.5;
-  if (stroke.tool === 'eraser') return stroke.baseWidth;
-  if (stroke.tool === 'highlighter') return stroke.baseWidth;
-  // Natural Apple Pencil dynamic thickness curve
-  const factor = stroke.isPen ? (0.45 + pressure * 1.15) : 1.0;
-  return Math.max(0.9, stroke.baseWidth * factor);
+  // Natural CollaNote/Apple Pencil taper curve (never drops to invisible 0)
+  return Math.max(1.0, stroke.baseWidth * (0.48 + pressure * 1.05));
 }
 
-function drawStroke(ctx, stroke, dark) {
-  const pts = stroke.points;
-  if (!pts || pts.length === 0) return;
-
+// Fast incremental segment renderer — O(1) per sample!
+function drawSegment(ctx, stroke, x0, y0, x1, y1, x2, y2, p, dark) {
   ctx.save();
-  ctx.lineCap = 'round';
+  ctx.lineCap = stroke.tool === 'highlighter' ? 'butt' : 'round';
   ctx.lineJoin = 'round';
-
   if (stroke.tool === 'eraser') {
     ctx.globalCompositeOperation = 'destination-out';
     ctx.strokeStyle = 'rgba(0,0,0,1)';
+    ctx.globalAlpha = 1;
+  } else if (stroke.tool === 'highlighter') {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = getStrokeColor(stroke.color, dark);
+    ctx.globalAlpha = dark ? 0.28 : 0.34;
+  } else {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = getStrokeColor(stroke.color, dark);
+    ctx.globalAlpha = 1;
+  }
+  ctx.lineWidth = widthForPoint(stroke, p);
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.quadraticCurveTo(x1, y1, x2, y2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawDot(ctx, stroke, x, y, p, dark) {
+  ctx.save();
+  if (stroke.tool === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = 'rgba(0,0,0,1)';
     ctx.globalAlpha = 1;
   } else if (stroke.tool === 'highlighter') {
     ctx.globalCompositeOperation = 'source-over';
-    const c = getStrokeColor(stroke.color, dark);
-    ctx.strokeStyle = c;
-    ctx.fillStyle = c;
+    ctx.fillStyle = getStrokeColor(stroke.color, dark);
     ctx.globalAlpha = dark ? 0.28 : 0.34;
-    ctx.lineCap = 'butt';
   } else {
     ctx.globalCompositeOperation = 'source-over';
-    const c = getStrokeColor(stroke.color, dark);
-    ctx.strokeStyle = c;
-    ctx.fillStyle = c;
+    ctx.fillStyle = getStrokeColor(stroke.color, dark);
     ctx.globalAlpha = 1;
   }
+  ctx.beginPath();
+  ctx.arc(x, y, widthForPoint(stroke, p) * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Full stroke renderer (used only for commit of highlighter, undo/redo, resize, load)
+function drawFullStroke(ctx, stroke, dark) {
+  const pts = stroke.points;
+  if (!pts || pts.length === 0) return;
 
   if (pts.length === 1) {
-    const pt = pts[0];
-    const w = widthForPoint(stroke, pt[2]);
-    ctx.beginPath();
-    ctx.arc(pt[0], pt[1], w * 0.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    drawDot(ctx, stroke, pts[0][0], pts[0][1], pts[0][2], dark);
     return;
   }
 
-  // Smooth quadratic Bezier segments with variable pressure width for Apple Pencil
-  if (stroke.tool === 'pen' && stroke.isPen) {
-    let prevMidX = (pts[0][0] + pts[1][0]) / 2;
-    let prevMidY = (pts[0][1] + pts[1][1]) / 2;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  if (stroke.tool === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.strokeStyle = 'rgba(0,0,0,1)';
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 1;
+  } else if (stroke.tool === 'highlighter') {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = getStrokeColor(stroke.color, dark);
+    ctx.lineCap = 'butt';
+    ctx.globalAlpha = dark ? 0.28 : 0.34;
+  } else {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = getStrokeColor(stroke.color, dark);
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 1;
+  }
 
+  // Variable-width Apple Pencil pen path (batched gently by width bucket to stay fast)
+  if (stroke.tool === 'pen' && stroke.isPen) {
+    let prevMidX = (pts[0][0] + pts[1][0]) * 0.5;
+    let prevMidY = (pts[0][1] + pts[1][1]) * 0.5;
     ctx.beginPath();
     ctx.lineWidth = widthForPoint(stroke, pts[0][2]);
     ctx.moveTo(pts[0][0], pts[0][1]);
@@ -164,8 +210,8 @@ function drawStroke(ctx, stroke, dark) {
     ctx.stroke();
 
     for (let i = 1; i < pts.length - 1; i++) {
-      const midX = (pts[i][0] + pts[i + 1][0]) / 2;
-      const midY = (pts[i][1] + pts[i + 1][1]) / 2;
+      const midX = (pts[i][0] + pts[i + 1][0]) * 0.5;
+      const midY = (pts[i][1] + pts[i + 1][1]) * 0.5;
       ctx.beginPath();
       ctx.lineWidth = widthForPoint(stroke, pts[i][2]);
       ctx.moveTo(prevMidX, prevMidY);
@@ -181,12 +227,13 @@ function drawStroke(ctx, stroke, dark) {
     ctx.lineTo(last[0], last[1]);
     ctx.stroke();
   } else {
+    // Single GPU path draw call for mouse, touch, highlighter, and eraser!
     ctx.beginPath();
     ctx.lineWidth = stroke.baseWidth;
     ctx.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length - 1; i++) {
-      const midX = (pts[i][0] + pts[i + 1][0]) / 2;
-      const midY = (pts[i][1] + pts[i + 1][1]) / 2;
+      const midX = (pts[i][0] + pts[i + 1][0]) * 0.5;
+      const midY = (pts[i][1] + pts[i + 1][1]) * 0.5;
       ctx.quadraticCurveTo(pts[i][0], pts[i][1], midX, midY);
     }
     const last = pts[pts.length - 1];
@@ -259,7 +306,8 @@ export function renderScratchpadHtml(noteKey) {
       </div>
 
       <div class="sp-stage sp-paper-${prefs.paper}" id="spStage">
-        <canvas class="sp-canvas" id="spCanvas"></canvas>
+        <canvas class="sp-canvas sp-canvas-base" id="spCanvas"></canvas>
+        <canvas class="sp-canvas sp-canvas-live" id="spLiveCanvas"></canvas>
         <div class="sp-hint ${hasStrokes ? 'hidden' : ''}" id="spHint">
           اكتب خطوات الحل هنا بقلم Apple Pencil أو الفأرة…
           ${prefs.pencilOnly ? '<span>(وضع منع راحة اليد مُفعّل — الكتابة بالقلم فقط)</span>' : ''}
@@ -272,10 +320,15 @@ export function renderScratchpadHtml(noteKey) {
 export function bindScratchpad(noteKey) {
   const root = document.getElementById('examScratchpad');
   const stage = document.getElementById('spStage');
-  const canvas = document.getElementById('spCanvas');
-  if (!root || !stage || !canvas) return;
+  const baseCanvas = document.getElementById('spCanvas');
+  const liveCanvas = document.getElementById('spLiveCanvas');
+  if (!root || !stage || !baseCanvas || !liveCanvas) return;
 
-  const ctx = canvas.getContext('2d');
+  // Low-latency hardware ink context hint (supported on iPadOS Safari & Chromium)
+  const ctxOpts = { desynchronized: true, alpha: true };
+  const baseCtx = baseCanvas.getContext('2d', ctxOpts) || baseCanvas.getContext('2d');
+  const liveCtx = liveCanvas.getContext('2d', ctxOpts) || liveCanvas.getContext('2d');
+
   const hint = document.getElementById('spHint');
   const savedBadge = document.getElementById('spSavedBadge');
   const undoBtn = document.getElementById('spUndoBtn');
@@ -286,6 +339,14 @@ export function bindScratchpad(noteKey) {
   if (!memRedo.has(noteKey)) memRedo.set(noteKey, []);
   let activeStroke = null;
   let activePointerId = null;
+  let cachedRect = null;
+  let lastW = 0;
+  let lastH = 0;
+  let lastDpr = 1;
+  let lastMidX = 0;
+  let lastMidY = 0;
+  let smoothPressure = 0.5;
+  let hlRafPending = false;
 
   function syncActionState() {
     const has = strokes.length > 0;
@@ -293,42 +354,72 @@ export function bindScratchpad(noteKey) {
     if (undoBtn) undoBtn.disabled = !has;
     if (redoBtn) redoBtn.disabled = redo.length === 0;
     if (clearBtn) clearBtn.disabled = !has;
-    if (hint) hint.classList.toggle('hidden', has);
+    if (hint) hint.classList.toggle('hidden', has || Boolean(activeStroke));
     if (savedBadge) savedBadge.classList.toggle('visible', has);
   }
 
-  function redraw() {
-    if (!ctx) return;
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (w === 0 || h === 0) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  function resizeCanvasesIfNeeded(force = false) {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (w === 0 || h === 0) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!force && w === lastW && h === lastH && dpr === lastDpr) return false;
+
+    lastW = w;
+    lastH = h;
+    lastDpr = dpr;
     const targetW = Math.round(w * dpr);
     const targetH = Math.round(h * dpr);
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
 
+    [baseCanvas, liveCanvas].forEach((c) => {
+      if (c.width !== targetW || c.height !== targetH) {
+        c.width = targetW;
+        c.height = targetH;
+      }
+    });
+    baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    liveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+
+  function redrawAllCommitted() {
+    resizeCanvasesIfNeeded(false);
+    baseCtx.clearRect(0, 0, lastW, lastH);
     const dark = isDarkTheme();
     for (let i = 0; i < strokes.length; i++) {
-      drawStroke(ctx, strokes[i], dark);
-    }
-    if (activeStroke) {
-      drawStroke(ctx, activeStroke, dark);
+      drawFullStroke(baseCtx, strokes[i], dark);
     }
   }
 
-  function getPoint(ev) {
-    const rect = canvas.getBoundingClientRect();
-    const p = ev.pointerType === 'pen' ? Math.max(0.05, Math.min(1, ev.pressure || 0.5)) : 0.5;
+  function clearLiveLayer() {
+    liveCtx.clearRect(0, 0, lastW, lastH);
+  }
+
+  function readPoint(ev) {
+    const rect = cachedRect || liveCanvas.getBoundingClientRect();
+    let p = 0.5;
+    if (ev.pointerType === 'pen') {
+      const rawP = ev.pressure > 0 ? Math.min(1, ev.pressure) : 0.5;
+      // Exponential moving average eliminates Apple Pencil width jitter
+      smoothPressure = smoothPressure * 0.65 + rawP * 0.35;
+      p = smoothPressure;
+    }
     return [
       Math.round((ev.clientX - rect.left) * 10) / 10,
       Math.round((ev.clientY - rect.top) * 10) / 10,
       Math.round(p * 100) / 100,
     ];
+  }
+
+  function scheduleHighlighterPreview() {
+    if (hlRafPending) return;
+    hlRafPending = true;
+    requestAnimationFrame(() => {
+      hlRafPending = false;
+      if (!activeStroke || activeStroke.tool !== 'highlighter') return;
+      clearLiveLayer();
+      drawFullStroke(liveCtx, activeStroke, isDarkTheme());
+    });
   }
 
   function onPointerDown(ev) {
@@ -337,70 +428,137 @@ export function bindScratchpad(noteKey) {
     if (activePointerId !== null) return;
 
     ev.preventDefault();
-    try { canvas.setPointerCapture(ev.pointerId); } catch {}
+    resizeCanvasesIfNeeded(false);
+    cachedRect = liveCanvas.getBoundingClientRect();
+    try { liveCanvas.setPointerCapture(ev.pointerId); } catch {}
     activePointerId = ev.pointerId;
+    smoothPressure = ev.pointerType === 'pen' && ev.pressure > 0 ? Math.min(1, ev.pressure) : 0.5;
 
     const sz = getSizeSpec(prefs.size);
     const baseWidth = prefs.tool === 'eraser' ? sz.eraser : prefs.tool === 'highlighter' ? sz.hl : sz.pen;
+    const pt = readPoint(ev);
     activeStroke = {
       tool: prefs.tool,
       color: prefs.color,
       baseWidth,
       isPen: ev.pointerType === 'pen',
-      points: [getPoint(ev)],
+      points: [pt],
     };
+    lastMidX = pt[0];
+    lastMidY = pt[1];
+
     if (hint) hint.classList.add('hidden');
-    redraw();
+    const dark = isDarkTheme();
+
+    // Instant zero-latency dot on touchdown
+    if (activeStroke.tool === 'eraser') {
+      drawDot(baseCtx, activeStroke, pt[0], pt[1], pt[2], dark);
+    } else if (activeStroke.tool === 'highlighter') {
+      scheduleHighlighterPreview();
+    } else {
+      drawDot(liveCtx, activeStroke, pt[0], pt[1], pt[2], dark);
+    }
   }
 
   function onPointerMove(ev) {
     if (!activeStroke || ev.pointerId !== activePointerId) return;
     ev.preventDefault();
+
     const events = typeof ev.getCoalescedEvents === 'function' ? ev.getCoalescedEvents() : [ev];
+    const dark = isDarkTheme();
+    const isHL = activeStroke.tool === 'highlighter';
+    const isEraser = activeStroke.tool === 'eraser';
+    const targetCtx = isEraser ? baseCtx : liveCtx;
+
     for (let i = 0; i < events.length; i++) {
-      const pt = getPoint(events[i]);
-      const last = activeStroke.points[activeStroke.points.length - 1];
-      const dx = pt[0] - last[0];
-      const dy = pt[1] - last[1];
-      if (dx * dx + dy * dy >= 0.8 || events.length === 1) {
-        activeStroke.points.push(pt);
-      }
+      const pt = readPoint(events[i]);
+      const pts = activeStroke.points;
+      const prev = pts[pts.length - 1];
+      const dx = pt[0] - prev[0];
+      const dy = pt[1] - prev[1];
+      // Skip sub-pixel noise to keep curves silky and storage compact
+      if (dx * dx + dy * dy < 0.7 && events.length > 1) continue;
+
+      pts.push(pt);
+      if (isHL) continue;
+
+      // O(1) incremental quadratic Bezier segment! ZERO full-canvas redraw!
+      const midX = (prev[0] + pt[0]) * 0.5;
+      const midY = (prev[1] + pt[1]) * 0.5;
+      drawSegment(targetCtx, activeStroke, lastMidX, lastMidY, prev[0], prev[1], midX, midY, pt[2], dark);
+      lastMidX = midX;
+      lastMidY = midY;
     }
-    redraw();
+
+    if (isHL) scheduleHighlighterPreview();
   }
 
   function finishStroke(ev) {
     if (!activeStroke || (ev && ev.pointerId !== activePointerId)) return;
     if (ev) {
-      try { canvas.releasePointerCapture(ev.pointerId); } catch {}
+      try { liveCanvas.releasePointerCapture(ev.pointerId); } catch {}
     }
-    strokes.push(activeStroke);
+
+    const finished = activeStroke;
     activeStroke = null;
     activePointerId = null;
+    cachedRect = null;
+
+    const dark = isDarkTheme();
+    const pts = finished.points;
+
+    // Close the final tail segment smoothly
+    if (pts.length >= 2 && finished.tool !== 'highlighter') {
+      const last = pts[pts.length - 1];
+      const targetCtx = finished.tool === 'eraser' ? baseCtx : liveCtx;
+      drawSegment(targetCtx, finished, lastMidX, lastMidY, last[0], last[1], last[0], last[1], last[2], dark);
+    }
+
+    // Commit live layer onto base layer in ONE single GPU blit!
+    if (finished.tool === 'pen') {
+      baseCtx.save();
+      baseCtx.setTransform(1, 0, 0, 1, 0, 0);
+      baseCtx.drawImage(liveCanvas, 0, 0);
+      baseCtx.restore();
+      clearLiveLayer();
+    } else if (finished.tool === 'highlighter') {
+      drawFullStroke(baseCtx, finished, dark);
+      clearLiveLayer();
+    }
+
+    strokes.push(finished);
     memRedo.set(noteKey, []);
-    persistStrokes(noteKey, strokes);
+    persistStrokes(noteKey, strokes, false);
     syncActionState();
-    redraw();
   }
 
-  canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
-  canvas.addEventListener('pointermove', onPointerMove, { passive: false });
-  canvas.addEventListener('pointerup', finishStroke);
-  canvas.addEventListener('pointercancel', finishStroke);
+  // Critical for iPadOS Safari: prevent WebKit from stalling initial Apple Pencil touch events
+  function blockTouchGesture(ev) {
+    if (prefs.pencilOnly) {
+      // Allow single-finger scroll only when Apple Pencil-only palm rejection is on
+      return;
+    }
+    ev.preventDefault();
+  }
 
-  // Prevent Safari iPad two-finger/stylus accidental context menu or selection
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  liveCanvas.addEventListener('pointerdown', onPointerDown, { passive: false });
+  liveCanvas.addEventListener('pointermove', onPointerMove, { passive: false });
+  liveCanvas.addEventListener('pointerup', finishStroke);
+  liveCanvas.addEventListener('pointercancel', finishStroke);
+  liveCanvas.addEventListener('touchstart', blockTouchGesture, { passive: false });
+  liveCanvas.addEventListener('touchmove', blockTouchGesture, { passive: false });
+  liveCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Toolbar bindings
+  liveCanvas.dataset.tool = prefs.tool;
   root.querySelectorAll('[data-sp-tool]').forEach((btn) => {
     btn.addEventListener('click', () => {
       prefs.tool = btn.dataset.spTool;
       savePrefs();
       root.querySelectorAll('[data-sp-tool]').forEach((b) => b.classList.toggle('active', b === btn));
-      canvas.dataset.tool = prefs.tool;
+      liveCanvas.dataset.tool = prefs.tool;
     });
   });
-  canvas.dataset.tool = prefs.tool;
 
   root.querySelectorAll('[data-sp-color]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -408,7 +566,7 @@ export function bindScratchpad(noteKey) {
       if (prefs.tool === 'eraser') {
         prefs.tool = 'pen';
         root.querySelectorAll('[data-sp-tool]').forEach((b) => b.classList.toggle('active', b.dataset.spTool === 'pen'));
-        canvas.dataset.tool = 'pen';
+        liveCanvas.dataset.tool = 'pen';
       }
       savePrefs();
       root.querySelectorAll('[data-sp-color]').forEach((b) => b.classList.toggle('active', b === btn));
@@ -450,9 +608,9 @@ export function bindScratchpad(noteKey) {
     const redo = memRedo.get(noteKey) || [];
     redo.push(popped);
     memRedo.set(noteKey, redo);
-    persistStrokes(noteKey, strokes);
+    persistStrokes(noteKey, strokes, true);
     syncActionState();
-    redraw();
+    redrawAllCommitted();
   });
 
   redoBtn?.addEventListener('click', () => {
@@ -461,18 +619,19 @@ export function bindScratchpad(noteKey) {
     const restored = redo.pop();
     memRedo.set(noteKey, redo);
     strokes.push(restored);
-    persistStrokes(noteKey, strokes);
+    persistStrokes(noteKey, strokes, true);
     syncActionState();
-    redraw();
+    redrawAllCommitted();
   });
 
   clearBtn?.addEventListener('click', () => {
     if (!strokes.length) return;
     strokes = [];
     memRedo.set(noteKey, []);
-    persistStrokes(noteKey, strokes);
+    persistStrokes(noteKey, strokes, true);
     syncActionState();
-    redraw();
+    clearLiveLayer();
+    baseCtx.clearRect(0, 0, lastW, lastH);
   });
 
   document.getElementById('spExpandBtn')?.addEventListener('click', (e) => {
@@ -483,7 +642,7 @@ export function bindScratchpad(noteKey) {
     root.classList.remove('is-collapsed');
     e.currentTarget.textContent = prefs.expanded ? '⤡' : '⤢';
     e.currentTarget.title = prefs.expanded ? 'تصغير المساحة' : 'توسيع المساحة';
-    requestAnimationFrame(redraw);
+    requestAnimationFrame(() => redrawAllCommitted());
   });
 
   document.getElementById('spCollapseBtn')?.addEventListener('click', () => {
@@ -492,18 +651,23 @@ export function bindScratchpad(noteKey) {
     root.classList.toggle('is-collapsed', prefs.collapsed);
     const chev = root.querySelector('.sp-chevron');
     if (chev) chev.textContent = prefs.collapsed ? '▾' : '▴';
-    if (!prefs.collapsed) requestAnimationFrame(redraw);
+    if (!prefs.collapsed) requestAnimationFrame(() => redrawAllCommitted());
   });
 
-  // Resize & theme observer so ink stays razor sharp
+  // Only redraw if container size ACTUALLY changed
   if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(() => redraw());
+    const ro = new ResizeObserver(() => {
+      if (resizeCanvasesIfNeeded(false)) redrawAllCommitted();
+    });
     ro.observe(stage);
   }
-  const themeObserver = new MutationObserver(() => redraw());
+  const themeObserver = new MutationObserver(() => redrawAllCommitted());
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // Initial draw
   syncActionState();
-  requestAnimationFrame(redraw);
+  requestAnimationFrame(() => {
+    resizeCanvasesIfNeeded(true);
+    redrawAllCommitted();
+  });
 }

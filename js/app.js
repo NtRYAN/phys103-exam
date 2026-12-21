@@ -11,7 +11,7 @@ import { initVideoExplainer } from './videoExplainer.js';
 import { initIslandHeader } from './kin/islandHeader.js';
 import { computeKinTelemetry } from './kin/telemetry.js';
 import { renderKinHomeHtml, mountKinHome } from './kin/homeView.js';
-import { renderScratchpadHtml, bindScratchpad } from './scratchpad.js';
+import { renderScratchpadHtml, bindScratchpad } from './scratchpad.js?v=20261221-pad2';
 
 const CHAPTER_MAP = Object.fromEntries(CHAPTERS.map((c) => [c.num, c]));
 const SECTION_MAP = Object.fromEntries(SABR_BANK.sections.map((s) => [s.sec, s]));

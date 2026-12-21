@@ -4315,6 +4315,8 @@ body {
 }
 
 .sp-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -4322,7 +4324,19 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   cursor: crosshair;
+}
+
+.sp-canvas-base {
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sp-canvas-live {
+  z-index: 2;
+  will-change: contents;
 }
 
 .sp-canvas[data-tool="eraser"] {
