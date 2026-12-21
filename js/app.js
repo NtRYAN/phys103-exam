@@ -11,6 +11,7 @@ import { initVideoExplainer } from './videoExplainer.js';
 import { initIslandHeader } from './kin/islandHeader.js';
 import { computeKinTelemetry } from './kin/telemetry.js';
 import { renderKinHomeHtml, mountKinHome } from './kin/homeView.js';
+import { renderScratchpadHtml, bindScratchpad } from './scratchpad.js';
 
 const CHAPTER_MAP = Object.fromEntries(CHAPTERS.map((c) => [c.num, c]));
 const SECTION_MAP = Object.fromEntries(SABR_BANK.sections.map((s) => [s.sec, s]));
@@ -1379,6 +1380,8 @@ function renderExamView() {
     ? (s.remainingSeconds <= 180 ? 'danger' : s.remainingSeconds <= 600 ? 'warn' : '')
     : '';
 
+  const noteKey = `${s.title || 'exam'}::${q.id || `${s.currentIndex}`}`;
+
   appRoot.innerHTML = `
     <div class="exam-topbar">
       <div class="exam-topbar-info">
@@ -1401,7 +1404,8 @@ function renderExamView() {
     </div>
 
     <div class="exam-workspace">
-      <section class="question-card">
+      <div class="exam-main-col">
+        <section class="question-card">
         <div class="question-card-header">
           <div class="q-badges-row">
             <span class="q-num-badge">السؤال ${s.currentIndex + 1} من ${s.questions.length}</span>
@@ -1448,6 +1452,9 @@ function renderExamView() {
         </div>
       </section>
 
+      ${renderScratchpadHtml(noteKey)}
+      </div>
+
       <aside class="exam-sidebar">
         <div class="sidebar-title">
           <span>خريطة الأسئلة</span>
@@ -1472,6 +1479,7 @@ function renderExamView() {
   `;
 
   bindExamEvents();
+  bindScratchpad(noteKey);
 }
 
 function bindExamEvents() {
