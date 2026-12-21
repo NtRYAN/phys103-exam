@@ -324,10 +324,8 @@ export function bindScratchpad(noteKey) {
   const liveCanvas = document.getElementById('spLiveCanvas');
   if (!root || !stage || !baseCanvas || !liveCanvas) return;
 
-  // Low-latency hardware ink context hint (supported on iPadOS Safari & Chromium)
-  const ctxOpts = { desynchronized: true, alpha: true };
-  const baseCtx = baseCanvas.getContext('2d', ctxOpts) || baseCanvas.getContext('2d');
-  const liveCtx = liveCanvas.getContext('2d', ctxOpts) || liveCanvas.getContext('2d');
+  const baseCtx = baseCanvas.getContext('2d');
+  const liveCtx = liveCanvas.getContext('2d');
 
   const hint = document.getElementById('spHint');
   const savedBadge = document.getElementById('spSavedBadge');
@@ -507,21 +505,8 @@ export function bindScratchpad(noteKey) {
     const dark = isDarkTheme();
     const pts = finished.points;
 
-    // Close the final tail segment smoothly
-    if (pts.length >= 2 && finished.tool !== 'highlighter') {
-      const last = pts[pts.length - 1];
-      const targetCtx = finished.tool === 'eraser' ? baseCtx : liveCtx;
-      drawSegment(targetCtx, finished, lastMidX, lastMidY, last[0], last[1], last[0], last[1], last[2], dark);
-    }
-
-    // Commit live layer onto base layer in ONE single GPU blit!
-    if (finished.tool === 'pen') {
-      baseCtx.save();
-      baseCtx.setTransform(1, 0, 0, 1, 0, 0);
-      baseCtx.drawImage(liveCanvas, 0, 0);
-      baseCtx.restore();
-      clearLiveLayer();
-    } else if (finished.tool === 'highlighter') {
+    // Commit finished stroke reliably onto base layer (zero desync/blank-blit issues across WebKit & Chromium!)
+    if (finished.tool === 'pen' || finished.tool === 'highlighter') {
       drawFullStroke(baseCtx, finished, dark);
       clearLiveLayer();
     }
